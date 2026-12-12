@@ -1,0 +1,98 @@
+menu:
+  文章 || anzhiyu-icon-box-archive:
+    隧道: /archives/ || anzhiyu-icon-box-archive
+    分类: /categories/ || anzhiyu-icon-shapes
+    标签: /tags/ || anzhiyu-icon-tags
+  友链 || anzhiyu-icon-link:
+    友人帐: /link/ || anzhiyu-icon-link
+    朋友圈: /fcircle/ || anzhiyu-icon-artstation
+    留言板: /comments/ || anzhiyu-icon-envelope
+  我的 || anzhiyu-icon-user:
+    音乐馆: /music/ || anzhiyu-icon-music
+    追番页: /bangumis/ || anzhiyu-icon-bilibili
+    相册集: /album/ || anzhiyu-icon-images
+    小空调: /air-conditioner/ || anzhiyu-icon-fan
+  关于 || anzhiyu-icon-paper-plane:
+    关于本人: /about/ || anzhiyu-icon-paper-plane
+    闲言碎语: /essay/ || anzhiyu-icon-lightbulb
+    随便逛逛: javascript:toRandomPost() || anzhiyu-icon-shoe-prints1
+    我的装备: /equipment/ || anzhiyu-icon-dice-d20
+
+nav:
+  enable: true
+  travelling: true
+  clock: false
+  menu:
+    - title: 网页
+      item:
+        - name: 博客
+          link: https://blog.anheyu.com/
+          icon: /img/favicon.ico
+    - title: 项目
+      item:
+        - name: 安知鱼图床
+          link: https://image.anheyu.com/
+          icon: https://image.anheyu.com/favicon.ico
+
+favicon: /favicon.ico
+avatar:
+  img: /favicon.ico
+  effect: false
+
+local_search:
+  enable: true
+  preload: true
+  CDN:
+algolia_search:
+  enable: false
+
+comments:
+  use:
+  text: true
+  lazyload: false
+  count: false
+  card_post_count: false
+giscus:
+  repo:
+  repo_id:
+  category_id:
+  theme:
+    light: light
+    dark: dark
+  option:
+    data-lang: zh-CN
+    data-mapping: pathname
+    data-category:
+    data-input-position: bottom
+    data-reactions-enabled: 1
+newest_comments:
+  enable: false
+
+inject:
+  head:
+    - <link rel="stylesheet" href="/css/custom.css">
+  bottom:
+
+home_top:
+  enable: false
+friends_vue:
+  enable: false
+  apiurl:
+  top_tips: 使用友链朋友圈订阅友链最新文章
+  top_background:
+reward:
+  enable: false
+post_head_ai_description:
+  enable: false
+aside:
+  card_weixin:
+    enable: false
+footer:
+  owner:
+    enable: true
+    since: 2024
+runtimeshow:
+  enable: false
+nav_music:
+  enable: false
+music_page_default: custom

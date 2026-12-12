@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Build output
+admin/.next/
+admin/out/
+site/public/
+site/db.json
+
+# Environment / secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/

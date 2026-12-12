@@ -1,0 +1,8 @@
+- class_name: 我的装备
+  description: 记录日常使用的装备
+  tip: 装备清单持续整理中
+  top_background:
+  good_things:
+    - title: 装备清单
+      description: 持续整理中。
+      equipment_list: []

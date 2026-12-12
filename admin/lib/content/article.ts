@@ -1,0 +1,113 @@
+import matter from "gray-matter";
+import { z } from "zod";
+
+export const ARTICLE_DIRECTORY = "site/source/_posts";
+
+export function isSafeArticleId(id: string) {
+  return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) && id.length <= 80;
+}
+
+export function assertArticleId(id: string) {
+  if (!isSafeArticleId(id)) throw Object.assign(new Error("文章 ID 只能包含小写 ASCII 字母、数字和连字符。"), { status: 400 });
+  return id;
+}
+
+export function isSafeSlug(slug: string) {
+  return slug.length > 0 && slug.length <= 160 && !/[/\\]/.test(slug) && !slug.includes("..") && !/[\u0000-\u001f\u007f]/.test(slug) && slug !== ".";
+}
+
+export const articleInputSchema = z.object({
+  title: z.string().trim().min(1, "请填写标题。").max(200),
+  slug: z.string().trim().min(1, "请填写固定链接。").max(160).refine(isSafeSlug, "固定链接不能包含斜杠、连续两点或控制字符。"),
+  date: z.string().trim().max(40),
+  updated: z.string().trim().max(40),
+  tags: z.array(z.string().trim().min(1).max(50)).max(30),
+  categories: z.array(z.string().trim().min(1).max(50)).max(20),
+  cover: z.string().trim().max(2000),
+  top: z.boolean(),
+  description: z.string().trim().max(1000),
+  published: z.boolean(),
+  content: z.string().max(300_000),
+});
+
+export type ArticleInput = z.infer<typeof articleInputSchema>;
+export type Article = ArticleInput & { id: string; sha: string | null };
+
+function dateString(value: unknown) {
+  if (value instanceof Date && !Number.isNaN(value.getTime())) return value.toISOString().slice(0, 19).replace("T", " ");
+  return typeof value === "string" || typeof value === "number" ? String(value) : "";
+}
+
+function stringList(value: unknown) {
+  const values = Array.isArray(value) ? value : value ? [value] : [];
+  return values.filter((item): item is string | number => typeof item === "string" || typeof item === "number").map(String).slice(0, 30);
+}
+
+export function parseArticle(id: string, raw: string, sha: string | null = null): Article {
+  assertArticleId(id);
+  const parsed = matter(raw);
+  const data = parsed.data as Record<string, unknown>;
+  const title = String(data.title ?? id);
+  const slug = typeof data.slug === "string" && isSafeSlug(data.slug) ? data.slug : id;
+  const date = dateString(data.date);
+  return {
+    id,
+    sha,
+    title,
+    slug,
+    date,
+    updated: dateString(data.updated) || date,
+    tags: stringList(data.tags),
+    categories: stringList(data.categories),
+    cover: typeof data.cover === "string" ? data.cover : "",
+    top: data.top === true,
+    description: typeof data.description === "string" ? data.description : "",
+    published: data.published !== false,
+    content: parsed.content.replace(/^\n+/, "").replace(/\n+$/, ""),
+  };
+}
+
+export function serializeArticle(input: ArticleInput) {
+  const value = articleInputSchema.parse(input);
+  const frontMatter = {
+    title: value.title,
+    slug: value.slug,
+    date: value.date,
+    updated: value.updated,
+    tags: value.tags,
+    categories: value.categories,
+    cover: value.cover,
+    top: value.top,
+    description: value.description,
+    published: value.published,
+  };
+  return matter.stringify(`\n${value.content.trim()}\n`, frontMatter).replace(/\n{3,}/g, "\n\n");
+}
+
+export function asciiIdBase(title: string, date: string) {
+  const ascii = title.normalize("NFKD").toLowerCase().replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+  if (ascii) return ascii;
+  const compactDate = date.match(/\d{4}-\d{2}-\d{2}/)?.[0].replace(/-/g, "") ?? "untitled";
+  return `post-${compactDate}`;
+}
+
+export function uniqueArticleId(title: string, date: string, existingIds: string[]) {
+  const base = asciiIdBase(title, date);
+  const existing = new Set(existingIds);
+  if (!existing.has(base)) return base;
+  for (let index = 2; index < 10_000; index += 1) {
+    const candidate = `${base}-${index}`;
+    if (!existing.has(candidate)) return candidate;
+  }
+  throw new Error("无法生成唯一文章 ID。");
+}
+
+export function articlePath(id: string) {
+  return `${ARTICLE_DIRECTORY}/${assertArticleId(id)}.md`;
+}
+
+export function articlePermalink(article: Pick<Article, "date" | "slug">) {
+  const match = article.date.match(/(\d{4})-(\d{2})-(\d{2})/);
+  const [, year = "1970", month = "01", day = "01"] = match ?? [];
+  return `/${year}/${month}/${day}/${encodeURI(article.slug)}/`;
+}

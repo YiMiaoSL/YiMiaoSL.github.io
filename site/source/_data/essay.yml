@@ -1,0 +1,8 @@
+- title: 闲言碎语
+  subTitle: 记录一些即时想法
+  tips: 简短的想法与生活片段
+  buttonLink: /about/
+  buttonText: 关于我
+  limit: 10
+  top_background:
+  essay_list: []

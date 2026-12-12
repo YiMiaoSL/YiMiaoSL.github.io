@@ -1,0 +1,92 @@
+title: 灵梦
+subtitle: IT小白
+description: IT小白的个人博客
+author: YiMiaoSL
+language: zh-CN
+timezone: Asia/Shanghai
+
+url: https://yimiaosl.github.io
+root: /
+permalink: :year/:month/:day/:slug/
+permalink_defaults:
+pretty_urls:
+  trailing_index: true
+  trailing_html: true
+
+source_dir: source
+public_dir: public
+tag_dir: tags
+archive_dir: archives
+category_dir: categories
+code_dir: downloads/code
+skip_render:
+
+new_post_name: :title.md
+default_layout: post
+titlecase: false
+external_link:
+  enable: true
+  field: site
+  exclude: ''
+filename_case: 0
+render_drafts: false
+post_asset_folder: false
+relative_link: false
+future: true
+
+syntax_highlighter: highlight.js
+highlight:
+  enable: true
+  line_number: false
+  auto_detect: false
+  tab_replace: ''
+  wrap: true
+  hljs: false
+prismjs:
+  enable: false
+
+index_generator:
+  path: ''
+  per_page: 10
+  order_by: -date
+archive_generator:
+  enabled: true
+  per_page: 10
+  yearly: true
+  monthly: true
+  daily: false
+category_generator:
+  per_page: 10
+  enable_index_page: true
+tag_generator:
+  per_page: 10
+  enable_index_page: true
+
+feed:
+  enable: true
+  type: atom
+  path: atom.xml
+  limit: 0
+  content: true
+  order_by: -date
+sitemap:
+  path: sitemap.xml
+  tag: true
+  category: true
+search:
+  path: search.xml
+  field: post
+  content: true
+  format: html
+
+marked:
+  gfm: true
+  pedantic: false
+  breaks: false
+  smartypants: false
+  quotes: '“”‘’'
+  modifyAnchors: 0
+  autolink: true
+  silent: false
+
+theme: anzhiyu

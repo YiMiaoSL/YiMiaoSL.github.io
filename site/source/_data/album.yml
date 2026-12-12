@@ -1,0 +1,7 @@
+- class_name: 日常
+  description: 日常相册
+  path_name: /album/daily/
+  cover:
+  top_background:
+  type: 2
+  album_list: []
