@@ -19,6 +19,7 @@ export function isSafeSlug(slug: string) {
 export const articleInputSchema = z.object({
   title: z.string().trim().min(1, "请填写标题。").max(200),
   slug: z.string().trim().min(1, "请填写固定链接。").max(160).refine(isSafeSlug, "固定链接不能包含斜杠、连续两点或控制字符。"),
+  permalink: z.string().trim().max(300).optional(),
   date: z.string().trim().max(40),
   updated: z.string().trim().max(40),
   tags: z.array(z.string().trim().min(1).max(50)).max(30),
@@ -34,8 +35,40 @@ export type ArticleInput = z.infer<typeof articleInputSchema>;
 export type Article = ArticleInput & { id: string; sha: string | null };
 
 function dateString(value: unknown) {
-  if (value instanceof Date && !Number.isNaN(value.getTime())) return value.toISOString().slice(0, 19).replace("T", " ");
+  if (value instanceof Date && !Number.isNaN(value.getTime())) return normalizeDate(value.toISOString());
   return typeof value === "string" || typeof value === "number" ? String(value) : "";
+}
+
+/**
+ * 统一成 Asia/Shanghai 的无时区时间字符串，避免 Hexo 按 UTC 解析导致日期和链接偏移一天。
+ */
+export function normalizeDate(value: string) {
+  const raw = value.trim();
+  if (!raw) return "";
+  const hasZone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw);
+  if (!hasZone) return raw.replace("T", " ").slice(0, 19);
+  const date = new Date(raw);
+  if (Number.isNaN(date.getTime())) return raw;
+  return new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Asia/Shanghai",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  }).format(date);
+}
+
+/**
+ * Hexo front matter 里的 permalink（不带前导斜杠）。
+ * 保存时必须显式写入，否则 Hexo 会退回文件名生成链接，导致既有中文链接失效。
+ */
+export function permalinkField(date: string, slug: string) {
+  const match = normalizeDate(date).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  const [, year = "1970", month = "01", day = "01"] = match ?? [];
+  return `${year}/${month}/${day}/${slug}/`;
 }
 
 function stringList(value: unknown) {
@@ -55,6 +88,7 @@ export function parseArticle(id: string, raw: string, sha: string | null = null)
     sha,
     title,
     slug,
+    permalink: typeof data.permalink === "string" ? data.permalink.trim() : "",
     date,
     updated: dateString(data.updated) || date,
     tags: stringList(data.tags),
@@ -69,11 +103,15 @@ export function parseArticle(id: string, raw: string, sha: string | null = null)
 
 export function serializeArticle(input: ArticleInput) {
   const value = articleInputSchema.parse(input);
+  const date = normalizeDate(value.date);
+  const updated = normalizeDate(value.updated) || date;
+  const permalink = (value.permalink ?? "").replace(/^\/+/, "").trim() || permalinkField(date, value.slug);
   const frontMatter = {
     title: value.title,
     slug: value.slug,
-    date: value.date,
-    updated: value.updated,
+    permalink,
+    date,
+    updated,
     tags: value.tags,
     categories: value.categories,
     cover: value.cover,

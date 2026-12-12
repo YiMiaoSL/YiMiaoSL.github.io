@@ -4,6 +4,7 @@ import { articlePath, articlePermalink, isSafeArticleId, isSafeSlug, parseArticl
 const draft: ArticleInput = {
   title: "第一篇中文文章",
   slug: "你好世界",
+  permalink: "2026/12/11/你好世界/",
   date: "2026-12-11 10:20:30",
   updated: "2026-12-11 10:20:30",
   tags: ["生活", "测试"],
@@ -41,5 +42,17 @@ describe("文章 front matter", () => {
     expect(isSafeSlug("a/b")).toBe(false);
     expect(isSafeSlug("bad\u0000slug")).toBe(false);
     expect(articlePermalink(draft)).toBe("/2026/12/11/%E4%BD%A0%E5%A5%BD%E4%B8%96%E7%95%8C/");
+  });
+
+  it("保存时始终写入 permalink，避免改标题后旧链接失效", () => {
+    const generated = serializeArticle({ ...draft, permalink: undefined });
+    expect(parseArticle("generated", generated).permalink).toBe("2026/12/11/你好世界/");
+  });
+
+  it("把带时区的日期转换为上海时间，避免日期偏一天", () => {
+    const generated = serializeArticle({ ...draft, permalink: undefined, date: "2024-05-23T01:20:22.000Z", updated: "" });
+    const parsed = parseArticle("legacy", generated);
+    expect(parsed.date).toBe("2024-05-23 09:20:22");
+    expect(parsed.permalink).toBe("2024/05/23/你好世界/");
   });
 });
