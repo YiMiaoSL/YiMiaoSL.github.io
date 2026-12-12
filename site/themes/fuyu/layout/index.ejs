@@ -9,7 +9,7 @@ const heroConf = Object.assign({
 }, theme.hero || {});
 
 const allPosts = site.posts ? site.posts.toArray() : [];
-const latest = page.posts ? page.posts.toArray() : allPosts;
+const latest = allPosts.slice(3);
 const flagged = allPosts.filter((post) => post.featured || post.top);
 const featured = (flagged.length ? flagged : allPosts).slice(0, 3);
 const postCount = allPosts.length;
@@ -80,6 +80,7 @@ const marqueeText = 'WRITE WITH CARE ✳ CODE & LIFE ✳ 浮屿 FUYU® ✳';
   </div>
 </div>
 
+<% if (latest.length || !featured.length) { %>
 <section class="section section-latest">
   <div class="shell">
     <div class="section-head section-head-row">
@@ -118,6 +119,7 @@ const marqueeText = 'WRITE WITH CARE ✳ CODE & LIFE ✳ 浮屿 FUYU® ✳';
     <% } %>
   </div>
 </section>
+<% } %>
 
 <section class="closing">
   <div class="shell closing-shell">

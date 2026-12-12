@@ -1050,6 +1050,16 @@ p {
   padding: 44px 0 56px;
 }
 
+.post-content img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 30px auto;
+  border-radius: var(--radius-img);
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
 .post-tags {
   display: flex;
   flex-wrap: wrap;
