@@ -1,0 +1,89 @@
+# 浮屿 FUYU® 主题默认配置
+# 站点覆盖配置请写在站点根目录的 _config.fuyu.yml
+
+brand:
+  name: 浮屿
+  en: FUYU
+  mark: "浮屿 FUYU®"
+  tagline: "代码、产品与生活"
+  avatar: /favicon.ico
+  favicon: /favicon.ico
+  since: 2020
+
+hero:
+  enable: true
+  eyebrow: "PERSONAL BLOG / 个人博客"
+  title: "把想法，写成值得重读的文字。"
+  subtitle: "这里记录代码、产品与生活的碎片，也记录那些尚未想清楚、但值得写下来的部分。"
+  primary:
+    label: 阅读文章
+    path: /archives/
+  secondary:
+    label: 关于我
+    path: /about/
+
+nav:
+  - label: 首页
+    path: /
+  - label: 文章
+    path: /archives/
+  - label: 分类
+    path: /categories/
+  - label: 标签
+    path: /tags/
+  - label: 友链
+    path: /link/
+  - label: 生活
+    items:
+      - label: 闲言碎语
+        path: /essay/
+      - label: 相册
+        path: /album/
+      - label: 音乐
+        path: /music/
+      - label: 追番
+        path: /bangumis/
+      - label: 装备
+        path: /equipment/
+      - label: 留言板
+        path: /comments/
+  - label: 关于
+    path: /about/
+
+social:
+  - label: GitHub
+    url: https://github.com/YiMiaoSL
+    icon: github
+  - label: RSS
+    url: /atom.xml
+    icon: rss
+
+footer:
+  email: YiMiaoSL@users.noreply.github.com
+  note: "浮屿是一座小岛，收留写不完的想法。"
+  links:
+    - label: 归档
+      path: /archives/
+    - label: 关于
+      path: /about/
+    - label: 留言板
+      path: /comments/
+
+comments:
+  use:
+    - Giscus
+  text: true
+
+giscus:
+  repo: ""
+  repo_id: ""
+  category_id: ""
+  theme:
+    light: light
+    dark: dark
+  option:
+    data-lang: zh-CN
+    data-mapping: pathname
+    data-category: Announcements
+    data-input-position: bottom
+    data-reactions-enabled: 1

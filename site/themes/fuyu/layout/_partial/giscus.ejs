@@ -1,0 +1,35 @@
+<%
+const commentsConf = theme.comments || {};
+const useList = Array.isArray(commentsConf.use) ? commentsConf.use.map((item) => String(item).toLowerCase()) : [];
+const giscusConf = theme.giscus || {};
+const giscusOption = giscusConf.option || {};
+const giscusTheme = giscusConf.theme || {};
+const giscusReady = useList.indexOf('giscus') > -1
+  && String(giscusConf.repo_id || '').trim()
+  && String(giscusConf.category_id || '').trim()
+  && String(giscusConf.repo || '').trim();
+const mapping = String(giscusOption['data-mapping'] || 'pathname');
+%>
+<% if (giscusReady) { %>
+<section class="comments-block" id="comments">
+  <div class="section-head">
+    <span class="eyebrow">COMMENTS / 评论</span>
+    <h2 class="section-title">留下你的想法</h2>
+    <% if (commentsConf.text) { %><p class="section-desc">评论区基于 GitHub Discussions，需要登录 GitHub 账号后发言。</p><% } %>
+  </div>
+  <div class="giscus"
+    data-giscus
+    data-repo="<%= giscusConf.repo %>"
+    data-repo-id="<%= giscusConf.repo_id %>"
+    data-category-id="<%= giscusConf.category_id %>"
+    data-mapping="<%= mapping %>"
+    data-category="<%= giscusOption['data-category'] || '' %>"
+    data-lang="<%= giscusOption['data-lang'] || 'zh-CN' %>"
+    data-input-position="<%= giscusOption['data-input-position'] || 'bottom' %>"
+    data-reactions-enabled="<%= giscusOption['data-reactions-enabled'] || 1 %>"
+    data-theme-light="<%= giscusTheme.light || 'light' %>"
+    data-theme-dark="<%= giscusTheme.dark || 'dark' %>">
+  </div>
+  <noscript><p class="empty-note">启用 JavaScript 后可加载评论区。</p></noscript>
+</section>
+<% } %>

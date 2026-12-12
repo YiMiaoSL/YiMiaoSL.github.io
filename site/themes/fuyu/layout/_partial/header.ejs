@@ -1,0 +1,88 @@
+<%
+const brandConf = Object.assign({
+  name: config.title,
+  en: '',
+  mark: ''
+}, theme.brand || {});
+const siteName = brandConf.name || config.title || '浮屿';
+const siteEn = brandConf.en || '';
+const navItems = Array.isArray(theme.nav) ? theme.nav : [];
+const currentPath = url_for(page.path || '/').replace(/index\.html$/, '');
+const normPath = (value) => url_for(value || '/').replace(/index\.html$/, '');
+const isActive = (value) => {
+  const target = normPath(value);
+  if (target === '/') return currentPath === '/';
+  return currentPath === target || currentPath.indexOf(target) === 0;
+};
+const groupActive = (item) => Array.isArray(item.items) && item.items.some((sub) => isActive(sub.path));
+%>
+<header class="site-header">
+  <div class="shell header-shell">
+    <a class="brand" href="<%= url_for('/') %>">
+      <span class="brand-name"><%= siteName %></span>
+      <% if (siteEn) { %><span class="brand-en"><%= siteEn %><sup>®</sup></span><% } %>
+    </a>
+
+    <nav class="nav-desktop" aria-label="主导航">
+      <ul class="nav-list">
+        <% navItems.forEach((item) => { %>
+          <% if (Array.isArray(item.items) && item.items.length) { %>
+            <li class="nav-item has-sub<%= groupActive(item) ? ' is-active' : '' %>">
+              <button type="button" class="nav-link nav-trigger" aria-expanded="false" aria-haspopup="true">
+                <%= item.label %>
+                <span class="nav-caret" aria-hidden="true"></span>
+              </button>
+              <ul class="nav-sub">
+                <% item.items.forEach((sub) => { %>
+                  <li>
+                    <a class="nav-sub-link<%= isActive(sub.path) ? ' is-active' : '' %>" href="<%= url_for(sub.path) %>"><%= sub.label %></a>
+                  </li>
+                <% }); %>
+              </ul>
+            </li>
+          <% } else if (fuyu_url(item.path)) { %>
+            <li class="nav-item<%= isActive(item.path) ? ' is-active' : '' %>">
+              <a class="nav-link" href="<%= url_for(item.path) %>"<%- isActive(item.path) ? ' aria-current="page"' : '' %>><%= item.label %></a>
+            </li>
+          <% } %>
+        <% }); %>
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <button type="button" class="icon-btn" data-search-open aria-label="搜索文章" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
+      </button>
+      <button type="button" class="icon-btn nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="打开菜单">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="3" y1="7" x2="21" y2="7"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="17" x2="21" y2="17"></line></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-nav" id="mobile-nav" hidden>
+  <div class="mobile-nav-panel" role="dialog" aria-modal="true" aria-label="站点导航">
+    <div class="mobile-nav-head">
+      <span class="eyebrow">MENU / 导航</span>
+      <button type="button" class="icon-btn" data-nav-close aria-label="关闭菜单">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="5" y1="5" x2="19" y2="19"></line><line x1="19" y1="5" x2="5" y2="19"></line></svg>
+      </button>
+    </div>
+    <ul class="mobile-nav-list">
+      <% navItems.forEach((item) => { %>
+        <% if (Array.isArray(item.items) && item.items.length) { %>
+          <li class="mobile-nav-group">
+            <span class="mobile-nav-group-label"><%= item.label %></span>
+            <ul>
+              <% item.items.forEach((sub) => { %>
+                <li><a href="<%= url_for(sub.path) %>"<%- isActive(sub.path) ? ' aria-current="page"' : '' %>><%= sub.label %></a></li>
+              <% }); %>
+            </ul>
+          </li>
+        <% } else if (fuyu_url(item.path)) { %>
+          <li><a href="<%= url_for(item.path) %>"<%- isActive(item.path) ? ' aria-current="page"' : '' %>><%= item.label %></a></li>
+        <% } %>
+      <% }); %>
+    </ul>
+  </div>
+</div>

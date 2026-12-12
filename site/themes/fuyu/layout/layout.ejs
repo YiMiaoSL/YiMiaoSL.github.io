@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="<%= config.language || 'zh-CN' %>">
+<head>
+  <%- partial('_partial/head') %>
+</head>
+<body class="fuyu-body" data-root="<%= url_for('/') %>">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <%- partial('_partial/header') %>
+  <main id="main" class="site-main">
+    <%- body %>
+  </main>
+  <%- partial('_partial/footer') %>
+  <%- partial('_partial/search') %>
+</body>
+</html>

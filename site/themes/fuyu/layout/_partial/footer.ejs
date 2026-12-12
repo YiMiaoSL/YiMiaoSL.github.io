@@ -1,0 +1,67 @@
+<%
+const brandConf = Object.assign({
+  name: config.title,
+  en: '',
+  mark: '',
+  tagline: '',
+  since: ''
+}, theme.brand || {});
+const siteName = brandConf.name || config.title || '浮屿';
+const footerConf = Object.assign({ email: '', note: '', links: [] }, theme.footer || {});
+const footerLinks = Array.isArray(footerConf.links) ? footerConf.links : [];
+const socialList = Array.isArray(theme.social) ? theme.social : [];
+const since = footerConf.since || brandConf.since || '';
+const nowYear = new Date().getFullYear();
+const yearRange = since && String(since) !== String(nowYear) ? `${since}–${nowYear}` : String(nowYear);
+const mark = brandConf.mark || `${siteName}${brandConf.en ? ` ${brandConf.en}®` : ''}`;
+%>
+<footer class="site-footer">
+  <div class="shell footer-shell">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <p class="footer-mark"><%= mark %></p>
+        <% if (footerConf.note) { %><p class="footer-note"><%= footerConf.note %></p><% } %>
+        <% if (footerConf.email) { %>
+          <a class="footer-mail" href="mailto:<%= footerConf.email %>"><%= footerConf.email %></a>
+        <% } %>
+      </div>
+
+      <% if (footerLinks.length) { %>
+        <nav class="footer-nav" aria-label="页脚导航">
+          <span class="eyebrow footer-eyebrow">EXPLORE / 探索</span>
+          <ul>
+            <% footerLinks.forEach((link) => { %>
+              <% if (fuyu_url(link.path)) { %>
+                <li><a href="<%= url_for(link.path) %>"><%= link.label %></a></li>
+              <% } %>
+            <% }); %>
+          </ul>
+        </nav>
+      <% } %>
+
+      <% if (socialList.length) { %>
+        <div class="footer-social">
+          <span class="eyebrow footer-eyebrow">ELSEWHERE / 关注</span>
+          <ul>
+            <% socialList.forEach((item) => { %>
+              <% const link = fuyu_url(item.url); %>
+              <% if (link) { %>
+                <li>
+                  <a href="<%= link %>"<%- /^https?:/i.test(link) ? ' target="_blank" rel="noopener noreferrer"' : '' %>>
+                    <%- partial('_partial/icon', { icon: item.icon }) %>
+                    <span><%= item.label %></span>
+                  </a>
+                </li>
+              <% } %>
+            <% }); %>
+          </ul>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© <%= yearRange %> <%= mark %></span>
+      <span class="footer-meta">Powered by Hexo · 浮屿 FUYU®</span>
+    </div>
+  </div>
+</footer>

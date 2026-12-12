@@ -1,0 +1,53 @@
+<header class="page-header">
+  <div class="shell">
+    <p class="eyebrow">MUSIC / 音乐馆</p>
+    <h1 class="page-title"><%= page.title || '音乐馆' %></h1>
+    <p class="page-desc">一些循环过很多次的歌。</p>
+  </div>
+</header>
+
+<div class="shell">
+  <div class="music" data-music data-src="<%= url_for('json/music.json') %>">
+    <div class="card player">
+      <div class="player-cover-wrap">
+        <img class="player-cover" data-player-cover alt="" decoding="async" style="display: none">
+        <span class="player-cover-fallback mono" aria-hidden="true">FUYU</span>
+      </div>
+      <div class="player-info">
+        <p class="eyebrow">NOW PLAYING / 正在播放</p>
+        <p class="player-name" data-player-name>请选择一首歌</p>
+        <p class="player-artist" data-player-artist>—</p>
+      </div>
+      <div class="player-controls">
+        <button type="button" class="icon-btn" data-player-prev aria-label="上一首">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polygon points="19 5 8 12 19 19"></polygon><line x1="5" y1="5" x2="5" y2="19"></line></svg>
+        </button>
+        <button type="button" class="player-play" data-player-toggle aria-label="播放">
+          <svg class="ico-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polygon points="7 4 20 12 7 20"></polygon></svg>
+          <svg class="ico-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="9" y1="5" x2="9" y2="19"></line><line x1="15" y1="5" x2="15" y2="19"></line></svg>
+        </button>
+        <button type="button" class="icon-btn" data-player-next aria-label="下一首">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polygon points="5 5 16 12 5 19"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>
+        </button>
+      </div>
+      <audio data-player-audio preload="none"></audio>
+    </div>
+
+    <div class="music-body">
+      <div class="music-list-wrap">
+        <div class="section-head">
+          <span class="eyebrow">PLAYLIST / 歌单</span>
+          <h2 class="section-title">全部曲目</h2>
+        </div>
+        <p class="music-status" data-music-status aria-live="polite">正在加载歌单…</p>
+        <ol class="track-list" data-track-list></ol>
+      </div>
+      <aside class="lyrics-panel card" data-lyrics-panel hidden>
+        <span class="eyebrow">LYRICS / 歌词</span>
+        <pre class="lyrics-text" data-lyrics></pre>
+      </aside>
+    </div>
+
+    <noscript><p class="empty-note">歌单需要启用 JavaScript 后才能加载。</p></noscript>
+  </div>
+</div>

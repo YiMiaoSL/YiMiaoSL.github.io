@@ -4,7 +4,7 @@ import { GitHubClient } from "@/lib/github/client";
 import { readSettings, settingsSchema, writeSettings } from "@/lib/content/settings";
 
 const SITE_CONFIG = "site/_config.yml";
-const THEME_CONFIG = "site/_config.anzhiyu.yml";
+const THEME_CONFIG = "site/_config.fuyu.yml";
 
 export async function GET() {
   const auth = await requireSession();

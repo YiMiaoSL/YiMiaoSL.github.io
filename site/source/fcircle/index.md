@@ -1,5 +1,5 @@
 ---
 title: 朋友圈
-type: fcircle
+layout: fcircle
 comments: false
 ---

@@ -1,5 +1,5 @@
 ---
 title: 音乐馆
-type: music
+layout: music
 comments: false
 ---

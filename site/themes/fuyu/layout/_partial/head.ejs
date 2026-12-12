@@ -1,0 +1,51 @@
+<%
+const brandConf = Object.assign({
+  name: config.title,
+  en: '',
+  mark: '',
+  tagline: '',
+  avatar: '/favicon.ico',
+  favicon: '/favicon.ico'
+}, theme.brand || {});
+
+const siteName = brandConf.name || config.title || '浮屿';
+const isPostView = page.layout === 'post' && !page.__page;
+// 归档 / 分类 / 标签的生成页没有 title，按数据推导一个可读标题
+let derivedTitle = '';
+if (!page.title && page.year) derivedTitle = `${page.year} 年${page.month ? ` ${String(page.month).padStart(2, '0')} 月` : ''}`;
+else if (!page.title && page.category) derivedTitle = String(page.category);
+else if (!page.title && page.tag) derivedTitle = `#${page.tag}`;
+else if (!page.title && page.archive) derivedTitle = '归档';
+const pageTitle = (page.title || derivedTitle)
+  ? `${page.title || derivedTitle} · ${siteName}`
+  : `${siteName}${config.subtitle ? ` · ${config.subtitle}` : ''}`;
+const descSource = page.description || (isPostView ? page.content : '') || config.description || brandConf.tagline || '';
+const pageDesc = fuyu_text(descSource, 150) || siteName;
+const canonicalPath = `/${String(page.path || '').replace(/^\/+/, '').replace(/index\.html$/, '')}`;
+const canonical = full_url_for(canonicalPath);
+const faviconPath = fuyu_url(brandConf.favicon) || '/favicon.ico';
+const shareImage = full_url_for(fuyu_url(brandConf.avatar) || faviconPath);
+const pageType = isPostView ? 'article' : 'website';
+%>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= pageTitle %></title>
+<meta name="description" content="<%= pageDesc %>">
+<meta name="author" content="<%= config.author || siteName %>">
+<meta name="theme-color" content="#173F33">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="<%= faviconPath %>">
+<link rel="canonical" href="<%= canonical %>">
+<meta property="og:type" content="<%= pageType %>">
+<meta property="og:site_name" content="<%= siteName %>">
+<meta property="og:title" content="<%= pageTitle %>">
+<meta property="og:description" content="<%= pageDesc %>">
+<meta property="og:url" content="<%= canonical %>">
+<meta property="og:image" content="<%= shareImage %>">
+<meta property="og:locale" content="<%= config.language || 'zh-CN' %>">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="<%= pageTitle %>">
+<meta name="twitter:description" content="<%= pageDesc %>">
+<meta name="twitter:image" content="<%= shareImage %>">
+<link rel="stylesheet" href="<%= url_for('css/fuyu.css') %>">
+<script src="<%= url_for('js/fuyu.js') %>" defer></script>

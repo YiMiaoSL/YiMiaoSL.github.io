@@ -1,0 +1,46 @@
+<%
+const archivePosts = page.posts ? page.posts.toArray() : (site.posts ? site.posts.toArray() : []);
+const groups = fuyu_years(archivePosts);
+let archiveTitle = page.title || '归档';
+if (!page.title && page.year) {
+  archiveTitle = `${page.year} 年${page.month ? ` ${String(page.month).padStart(2, '0')} 月` : ''}`;
+}
+%>
+<header class="page-header">
+  <div class="shell">
+    <p class="eyebrow">ARCHIVE / 归档</p>
+    <h1 class="page-title"><%= archiveTitle %></h1>
+    <p class="page-desc">按年份整理的全部文字，共 <span class="mono"><%= archivePosts.length %></span> 篇。</p>
+  </div>
+</header>
+
+<div class="shell">
+  <% if (groups.length) { %>
+    <div class="archive">
+      <% groups.forEach((group) => { %>
+        <section class="archive-year">
+          <h2 class="archive-year-head">
+            <span class="archive-year-num"><%= group.year %></span>
+            <span class="archive-year-count"><%= group.posts.length %> 篇</span>
+          </h2>
+          <ol class="archive-list">
+            <% group.posts.forEach((post) => { %>
+              <% const cats = post.categories ? post.categories.toArray() : []; %>
+              <li class="archive-row">
+                <time class="archive-date mono" datetime="<%= post.date.toISOString() %>"><%= date(post.date, 'MM-DD') %></time>
+                <a class="archive-title" href="<%= url_for(post.path) %>"><%= post.title %></a>
+                <% if (cats.length) { %><span class="archive-cat"><%= cats.map((cat) => cat.name).join(' / ') %></span><% } %>
+              </li>
+            <% }); %>
+          </ol>
+        </section>
+      <% }); %>
+    </div>
+    <%- partial('_partial/pager') %>
+  <% } else { %>
+    <div class="empty-state">
+      <p class="empty-title">这里还没有文章</p>
+      <p class="empty-desc">写完第一篇，它就会出现在这里。</p>
+    </div>
+  <% } %>
+</div>

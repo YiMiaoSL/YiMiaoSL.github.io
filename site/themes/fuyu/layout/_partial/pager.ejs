@@ -1,0 +1,15 @@
+<% if (page.total > 1) { %>
+  <nav class="pager" aria-label="分页导航">
+    <% if (page.prev_link) { %>
+      <a class="pager-link" href="<%= url_for(page.prev_link) %>" rel="prev">← 上一页</a>
+    <% } else { %>
+      <span class="pager-link is-disabled">← 上一页</span>
+    <% } %>
+    <span class="pager-info"><%= page.current %> / <%= page.total %></span>
+    <% if (page.next_link) { %>
+      <a class="pager-link" href="<%= url_for(page.next_link) %>" rel="next">下一页 →</a>
+    <% } else { %>
+      <span class="pager-link is-disabled">下一页 →</span>
+    <% } %>
+  </nav>
+<% } %>

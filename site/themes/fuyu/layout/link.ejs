@@ -1,0 +1,68 @@
+<%
+const linkGroups = Array.isArray(site.data.link) ? site.data.link : [];
+let linkTotal = 0;
+linkGroups.forEach((group) => {
+  if (Array.isArray(group.link_list)) linkTotal += group.link_list.length;
+});
+%>
+<header class="page-header">
+  <div class="shell">
+    <p class="eyebrow">LINKS / 友链</p>
+    <h1 class="page-title"><%= page.title || '友情链接' %></h1>
+    <p class="page-desc">互相照亮的小岛。共 <span class="mono"><%= linkTotal %></span> 位朋友。</p>
+  </div>
+</header>
+
+<div class="shell">
+  <% if (page.content) { %>
+    <div class="page-content article-content"><%- page.content %></div>
+  <% } %>
+
+  <% if (linkTotal) { %>
+    <% linkGroups.forEach((group) => { %>
+      <% const links = Array.isArray(group.link_list) ? group.link_list : []; %>
+      <% if (!links.length) return; %>
+      <section class="link-group">
+        <div class="section-head">
+          <span class="eyebrow">FRIENDS / 朋友</span>
+          <h2 class="section-title"><%= group.class_name || '友情链接' %></h2>
+          <% if (group.class_desc) { %><p class="section-desc"><%= group.class_desc %></p><% } %>
+        </div>
+        <div class="link-grid">
+          <% links.forEach((item) => { %>
+            <%
+            const href = fuyu_url(item.link);
+            const avatar = fuyu_url(item.avatar || item.logo || item.img);
+            const recommend = item.recommend === true || item.top === true || item.recommend === 'true';
+            %>
+            <article class="card link-card reveal">
+              <div class="link-head">
+                <% if (avatar) { %>
+                  <img class="link-avatar" src="<%= avatar %>" alt="" loading="lazy" decoding="async" width="48" height="48">
+                <% } else { %>
+                  <span class="link-avatar link-avatar-fallback" aria-hidden="true"><%= String(item.name || '友').slice(0, 1) %></span>
+                <% } %>
+                <div class="link-title-wrap">
+                  <% if (href) { %>
+                    <a class="link-name" href="<%= href %>" target="_blank" rel="noopener noreferrer"><%= item.name || '未命名' %></a>
+                  <% } else { %>
+                    <span class="link-name"><%= item.name || '未命名' %></span>
+                  <% } %>
+                  <% if (recommend) { %><span class="badge">推荐</span><% } %>
+                </div>
+              </div>
+              <% if (item.descr || item.description) { %>
+                <p class="link-desc"><%= item.descr || item.description %></p>
+              <% } %>
+            </article>
+          <% }); %>
+        </div>
+      </section>
+    <% }); %>
+  <% } else { %>
+    <div class="empty-state">
+      <p class="empty-title">还没有添加友链</p>
+      <p class="empty-desc">在 <span class="mono">source/_data/link.yml</span> 中填入朋友的名字，这里就会热闹起来。</p>
+    </div>
+  <% } %>
+</div>

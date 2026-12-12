@@ -1,0 +1,48 @@
+<%
+const taxonomyType = typeof taxonomy === 'undefined' ? 'categories' : taxonomy;
+const isTagMode = taxonomyType === 'tags';
+const collection = isTagMode ? site.tags : site.categories;
+const terms = collection ? collection.toArray() : [];
+const sortByName = terms.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), 'zh-Hans-CN'));
+const pageTitleText = page.title || (isTagMode ? '标签' : '分类');
+const totalCount = terms.reduce((sum, term) => sum + term.length, 0);
+const eyebrowText = isTagMode ? 'TAGS / 标签' : 'CATEGORIES / 分类';
+%>
+<header class="page-header">
+  <div class="shell">
+    <p class="eyebrow"><%= eyebrowText %></p>
+    <h1 class="page-title"><%= pageTitleText %></h1>
+    <p class="page-desc">
+      共 <span class="mono"><%= terms.length %></span> 个<%= isTagMode ? '标签' : '分类' %>，
+      <span class="mono"><%= totalCount %></span> 篇文章。
+    </p>
+  </div>
+</header>
+
+<div class="shell">
+  <% if (sortByName.length) { %>
+    <div class="taxonomy">
+      <% sortByName.forEach((term) => { %>
+        <section class="taxonomy-group card reveal">
+          <h2 class="taxonomy-head">
+            <a href="<%= url_for(term.path) %>"><%= term.name %></a>
+            <span class="taxonomy-count"><%= term.length %></span>
+          </h2>
+          <ul class="taxonomy-posts">
+            <% term.posts.sort('-date').limit(20).toArray().forEach((post) => { %>
+              <li>
+                <time class="mono" datetime="<%= post.date.toISOString() %>"><%= date(post.date, 'YYYY-MM-DD') %></time>
+                <a href="<%= url_for(post.path) %>"><%= post.title %></a>
+              </li>
+            <% }); %>
+          </ul>
+        </section>
+      <% }); %>
+    </div>
+  <% } else { %>
+    <div class="empty-state">
+      <p class="empty-title">还没有<%= isTagMode ? '标签' : '分类' %></p>
+      <p class="empty-desc">给文章加上<%= isTagMode ? '标签' : '分类' %>后，这里会自动出现。</p>
+    </div>
+  <% } %>
+</div>

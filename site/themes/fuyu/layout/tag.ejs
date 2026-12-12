@@ -1,0 +1,32 @@
+<% if (page.tag) { %>
+  <%
+  const termPosts = page.posts ? page.posts.toArray() : [];
+  %>
+  <header class="page-header">
+    <div class="shell">
+      <p class="eyebrow">TAG / 标签</p>
+      <h1 class="page-title">#<%= page.tag %></h1>
+      <p class="page-desc">该标签下共 <span class="mono"><%= termPosts.length %></span> 篇文章。</p>
+    </div>
+  </header>
+  <div class="shell">
+    <ol class="post-list">
+      <% termPosts.forEach((post, index) => { %>
+        <li class="post-row reveal">
+          <span class="post-num"><%= String(index + 1).padStart(2, '0') %></span>
+          <div class="post-main">
+            <h2 class="post-title"><a href="<%= url_for(post.path) %>"><%= post.title %></a></h2>
+            <p class="post-excerpt"><%= fuyu_text(post.description || post.excerpt || post.content, 110) %></p>
+            <div class="post-meta">
+              <time datetime="<%= post.date.toISOString() %>"><%= date(post.date, 'YYYY-MM-DD') %></time>
+            </div>
+          </div>
+        </li>
+      <% }); %>
+    </ol>
+    <%- partial('_partial/pager') %>
+    <p class="back-link"><a class="text-link" href="<%= url_for('/tags/') %>">← 全部标签</a></p>
+  </div>
+<% } else { %>
+  <%- partial('_partial/taxonomy-index', { taxonomy: 'tags' }) %>
+<% } %>

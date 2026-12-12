@@ -1,5 +1,5 @@
 ---
 title: 相册集
-type: album
+layout: album
 comments: false
 ---

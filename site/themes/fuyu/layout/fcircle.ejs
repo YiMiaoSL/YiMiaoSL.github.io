@@ -1,0 +1,18 @@
+<header class="page-header">
+  <div class="shell">
+    <p class="eyebrow">FRIENDS CIRCLE / 朋友圈</p>
+    <h1 class="page-title"><%= page.title || '朋友圈' %></h1>
+    <p class="page-desc">聚合友链最新动态的功能还在搭建中。</p>
+  </div>
+</header>
+
+<div class="shell">
+  <div class="empty-state empty-state-lg">
+    <p class="empty-title">朋友圈暂时停靠中</p>
+    <p class="empty-desc">这个页面需要后端聚合服务才能运行。目前可以先去友链页面串门。</p>
+    <p class="empty-actions">
+      <a class="btn btn-accent" href="<%= url_for('/link/') %>">去看看友链</a>
+      <a class="btn btn-outline" href="<%= url_for('/archives/') %>">阅读归档</a>
+    </p>
+  </div>
+</div>

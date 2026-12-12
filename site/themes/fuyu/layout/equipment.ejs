@@ -1,0 +1,68 @@
+<%
+const equipmentGroups = Array.isArray(site.data.equipment) ? site.data.equipment : [];
+let equipmentTotal = 0;
+equipmentGroups.forEach((group) => {
+  (Array.isArray(group.good_things) ? group.good_things : []).forEach((block) => {
+    if (Array.isArray(block.equipment_list)) equipmentTotal += block.equipment_list.length;
+  });
+});
+%>
+<header class="page-header">
+  <div class="shell">
+    <p class="eyebrow">EQUIPMENT / 装备</p>
+    <h1 class="page-title"><%= page.title || '我的装备' %></h1>
+    <p class="page-desc">共 <span class="mono"><%= equipmentTotal %></span> 件在用与用过的物件。</p>
+  </div>
+</header>
+
+<div class="shell">
+  <% if (equipmentTotal) { %>
+    <% equipmentGroups.forEach((group) => { %>
+      <section class="equip-group">
+        <div class="section-head">
+          <span class="eyebrow">GEAR / 清单</span>
+          <h2 class="section-title"><%= group.class_name || '装备清单' %></h2>
+          <% if (group.description) { %><p class="section-desc"><%= group.description %></p><% } %>
+          <% if (group.tip) { %><p class="section-note"><%= group.tip %></p><% } %>
+        </div>
+
+        <% (Array.isArray(group.good_things) ? group.good_things : []).forEach((block, blockIndex) => { %>
+          <% const items = Array.isArray(block.equipment_list) ? block.equipment_list : []; %>
+          <% if (!items.length) return; %>
+          <div class="equip-block">
+            <h3 class="equip-block-title">
+              <span class="equip-block-num mono"><%= String(blockIndex + 1).padStart(2, '0') %></span>
+              <%= block.title || '装备' %>
+              <% if (block.description) { %><span class="equip-block-desc"><%= block.description %></span><% } %>
+            </h3>
+            <div class="equip-grid">
+              <% items.forEach((item) => { %>
+                <%
+                const itemImage = fuyu_url(item.image || item.img || item.cover);
+                const itemLink = fuyu_url(item.link || item.url);
+                const spec = item.specification || item.spec || item.model || '';
+                %>
+                <article class="card equip-card reveal">
+                  <% if (itemImage) { %>
+                    <div class="equip-media"><img src="<%= itemImage %>" alt="" loading="lazy" decoding="async"></div>
+                  <% } %>
+                  <h4 class="equip-name"><%= item.name || item.title || '未命名装备' %></h4>
+                  <% if (spec) { %><p class="equip-spec mono"><%= spec %></p><% } %>
+                  <% if (item.description || item.descr) { %><p class="equip-desc"><%= item.description || item.descr %></p><% } %>
+                  <% if (itemLink) { %>
+                    <a class="text-link equip-link" href="<%= itemLink %>"<%- /^https?:/i.test(itemLink) ? ' target="_blank" rel="noopener noreferrer"' : '' %>>了解更多 →</a>
+                  <% } %>
+                </article>
+              <% }); %>
+            </div>
+          </div>
+        <% }); %>
+      </section>
+    <% }); %>
+  <% } else { %>
+    <div class="empty-state">
+      <p class="empty-title">装备清单还在整理</p>
+      <p class="empty-desc">在 <span class="mono">source/_data/equipment.yml</span> 的 <span class="mono">equipment_list</span> 中添加条目。</p>
+    </div>
+  <% } %>
+</div>

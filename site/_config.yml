@@ -1,6 +1,6 @@
-title: 灵梦
-subtitle: IT小白
-description: IT小白的个人博客
+title: 浮屿
+subtitle: FUYU® · 代码、产品与生活
+description: 浮屿是 YiMiaoSL 的个人博客，记录代码、产品与生活。
 author: YiMiaoSL
 language: zh-CN
 timezone: Asia/Shanghai
@@ -89,4 +89,4 @@ marked:
   autolink: true
   silent: false
 
-theme: anzhiyu
+theme: fuyu

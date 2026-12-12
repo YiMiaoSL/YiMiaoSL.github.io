@@ -1,5 +1,5 @@
 ---
 title: 我的装备
-type: equipment
+layout: equipment
 comments: false
 ---

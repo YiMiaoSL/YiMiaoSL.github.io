@@ -1,5 +1,5 @@
 ---
 title: 闲言碎语
-type: essay
+layout: essay
 comments: false
 ---

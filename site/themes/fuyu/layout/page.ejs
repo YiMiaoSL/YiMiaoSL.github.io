@@ -1,0 +1,18 @@
+<header class="page-header">
+  <div class="shell">
+    <p class="eyebrow">PAGE / 页面</p>
+    <h1 class="page-title"><%= page.title %></h1>
+    <% if (page.description) { %><p class="page-desc"><%= page.description %></p><% } %>
+  </div>
+</header>
+
+<div class="shell">
+  <% if (page.content) { %>
+    <div class="page-content article-content">
+      <%- page.content %>
+    </div>
+  <% } %>
+  <% if (page.comments) { %>
+    <%- partial('_partial/giscus') %>
+  <% } %>
+</div>

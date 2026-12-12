@@ -1,0 +1,53 @@
+<%
+const essayData = Array.isArray(site.data.essay) ? (site.data.essay[0] || {}) : {};
+const essayList = Array.isArray(essayData.essay_list) ? essayData.essay_list : [];
+const essayLimit = Number(essayData.limit) > 0 ? Number(essayData.limit) : essayList.length;
+const shownEssays = essayList.slice(0, essayLimit);
+const essayButton = fuyu_url(essayData.buttonLink);
+%>
+<header class="page-header">
+  <div class="shell">
+    <p class="eyebrow">ESSAY / 闲言碎语</p>
+    <h1 class="page-title"><%= page.title || essayData.title || '闲言碎语' %></h1>
+    <p class="page-desc"><%= essayData.subTitle || essayData.tips || '记录一些即时想法' %></p>
+  </div>
+</header>
+
+<div class="shell">
+  <% if (shownEssays.length) { %>
+    <ol class="essay-list">
+      <% shownEssays.forEach((item) => { %>
+        <%
+        const essayImage = fuyu_url(item.image || item.img);
+        const essayLink = fuyu_url(item.address || item.link || item.url);
+        const essayFrom = item.from || item.source || '';
+        const essayDate = item.date ? date(item.date, 'YYYY-MM-DD') : '';
+        %>
+        <li class="essay-item reveal">
+          <span class="essay-dot" aria-hidden="true"></span>
+          <div class="card essay-card">
+            <div class="essay-meta">
+              <% if (essayDate) { %><time class="mono" datetime="<%= essayDate %>"><%= essayDate %></time><% } %>
+              <% if (essayFrom) { %><span class="essay-from"><%= essayFrom %></span><% } %>
+            </div>
+            <div class="essay-text"><%= item.content || '' %></div>
+            <% if (essayImage) { %>
+              <img class="essay-image" src="<%= essayImage %>" alt="" loading="lazy" decoding="async">
+            <% } %>
+            <% if (essayLink) { %>
+              <a class="text-link essay-link" href="<%= essayLink %>"<%- /^https?:/i.test(essayLink) ? ' target="_blank" rel="noopener noreferrer"' : '' %>>查看原文 →</a>
+            <% } %>
+          </div>
+        </li>
+      <% }); %>
+    </ol>
+    <% if (essayButton && essayData.buttonText) { %>
+      <p class="essay-more"><a class="btn btn-outline" href="<%= essayButton %>"><%= essayData.buttonText %></a></p>
+    <% } %>
+  <% } else { %>
+    <div class="empty-state">
+      <p class="empty-title">还没有闲言碎语</p>
+      <p class="empty-desc">在 <span class="mono">source/_data/essay.yml</span> 的 <span class="mono">essay_list</span> 里写下第一句。</p>
+    </div>
+  <% } %>
+</div>

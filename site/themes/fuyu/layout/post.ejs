@@ -1,0 +1,63 @@
+<%
+const cats = page.categories ? page.categories.toArray() : [];
+const postTags = page.tags ? page.tags.toArray() : [];
+const minutes = fuyu_minutes(page.content);
+const prevPost = page.prev;
+const nextPost = page.next;
+%>
+<article class="post">
+  <header class="post-header">
+    <div class="shell">
+      <p class="post-labels">
+        <% cats.forEach((cat) => { %>
+          <a class="pill pill-accent" href="<%= url_for(cat.path) %>"><%= cat.name %></a>
+        <% }); %>
+        <time datetime="<%= page.date.toISOString() %>"><%= date(page.date, 'YYYY-MM-DD') %></time>
+        <span class="label-sep" aria-hidden="true">/</span>
+        <span><%= minutes %> 分钟阅读</span>
+        <% if (page.updated && page.updated.valueOf() !== page.date.valueOf()) { %>
+          <span class="label-sep" aria-hidden="true">/</span>
+          <span>更新于 <%= date(page.updated, 'YYYY-MM-DD') %></span>
+        <% } %>
+      </p>
+      <h1 class="post-heading"><%= page.title %></h1>
+      <% if (page.description) { %><p class="post-sub"><%= page.description %></p><% } %>
+    </div>
+  </header>
+
+  <div class="shell">
+    <div class="post-content article-content">
+      <%- page.content %>
+    </div>
+
+    <% if (postTags.length) { %>
+      <div class="post-tags">
+        <span class="eyebrow">TAGS / 标签</span>
+        <ul>
+          <% postTags.forEach((tag) => { %>
+            <li><a class="pill" href="<%= url_for(tag.path) %>">#<%= tag.name %></a></li>
+          <% }); %>
+        </ul>
+      </div>
+    <% } %>
+
+    <% if ((prevPost && prevPost.path) || (nextPost && nextPost.path)) { %>
+      <nav class="post-nav" aria-label="上一篇与下一篇">
+        <% if (prevPost && prevPost.path) { %>
+          <a class="post-nav-item" href="<%= url_for(prevPost.path) %>" rel="prev">
+            <span class="eyebrow">PREV / 上一篇</span>
+            <span class="post-nav-title"><%= prevPost.title %></span>
+          </a>
+        <% } %>
+        <% if (nextPost && nextPost.path) { %>
+          <a class="post-nav-item is-next" href="<%= url_for(nextPost.path) %>" rel="next">
+            <span class="eyebrow">NEXT / 下一篇</span>
+            <span class="post-nav-title"><%= nextPost.title %></span>
+          </a>
+        <% } %>
+      </nav>
+    <% } %>
+
+    <%- partial('_partial/giscus') %>
+  </div>
+</article>

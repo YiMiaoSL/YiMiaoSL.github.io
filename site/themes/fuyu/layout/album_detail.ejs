@@ -1,0 +1,62 @@
+<%
+const albumGroups = Array.isArray(site.data.album) ? site.data.album : [];
+const normalizePhoto = (entry) => {
+  if (Array.isArray(entry)) return { src: fuyu_url(entry[0]), caption: String(entry[1] || '') };
+  if (typeof entry === 'string') return { src: fuyu_url(entry), caption: '' };
+  if (entry && typeof entry === 'object') {
+    return {
+      src: fuyu_url(entry.url || entry.src || entry.img || entry.image),
+      caption: String(entry.title || entry.description || entry.text || entry.name || '')
+    };
+  }
+  return { src: '', caption: '' };
+};
+const currentPath = url_for(page.path || '/').replace(/index\.html$/, '');
+const albumGroup = albumGroups.filter((group) => {
+  const groupPath = group.path_name ? url_for(group.path_name).replace(/index\.html$/, '') : '';
+  return groupPath && groupPath === currentPath;
+})[0] || albumGroups[0] || null;
+const photos = albumGroup && Array.isArray(albumGroup.album_list)
+  ? albumGroup.album_list.map(normalizePhoto).filter((photo) => photo.src)
+  : [];
+%>
+<header class="page-header">
+  <div class="shell">
+    <p class="eyebrow">ALBUM / 相册</p>
+    <h1 class="page-title"><%= page.title || (albumGroup && albumGroup.class_name) || '相册' %></h1>
+    <p class="page-desc">
+      <% if (albumGroup && albumGroup.description) { %><%= albumGroup.description %> · <% } %>
+      共 <span class="mono"><%= photos.length %></span> 张照片。
+    </p>
+  </div>
+</header>
+
+<div class="shell">
+  <% if (photos.length) { %>
+    <div class="photo-grid">
+      <% photos.forEach((photo, index) => { %>
+        <button type="button" class="photo-item reveal" data-photo data-src="<%= photo.src %>" data-caption="<%= photo.caption %>" aria-label="查看第 <%= index + 1 %> 张照片">
+          <img src="<%= photo.src %>" alt="<%= photo.caption || `第 ${index + 1} 张照片` %>" loading="lazy" decoding="async">
+          <span class="photo-num mono" aria-hidden="true"><%= String(index + 1).padStart(2, '0') %></span>
+        </button>
+      <% }); %>
+    </div>
+    <p class="photo-hint">点击照片可放大查看，按 Esc 关闭。</p>
+
+    <dialog class="lightbox" data-lightbox aria-label="照片预览">
+      <div class="lightbox-inner">
+        <button type="button" class="icon-btn lightbox-close" data-lightbox-close aria-label="关闭预览">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="5" y1="5" x2="19" y2="19"></line><line x1="19" y1="5" x2="5" y2="19"></line></svg>
+        </button>
+        <img data-lightbox-img alt="">
+        <p class="lightbox-caption" data-lightbox-caption></p>
+      </div>
+    </dialog>
+  <% } else { %>
+    <div class="empty-state">
+      <p class="empty-title">这个相册还没有照片</p>
+      <p class="empty-desc">在 <span class="mono">source/_data/album.yml</span> 对应分组的 <span class="mono">album_list</span> 中添加图片地址。</p>
+    </div>
+  <% } %>
+  <p class="back-link"><a class="text-link" href="<%= url_for('/album/') %>">← 全部相册</a></p>
+</div>

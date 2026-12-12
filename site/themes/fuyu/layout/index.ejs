@@ -1,0 +1,131 @@
+<%
+const heroConf = Object.assign({
+  enable: true,
+  eyebrow: 'PERSONAL BLOG / 个人博客',
+  title: '把想法，写成值得重读的文字。',
+  subtitle: '',
+  primary: {},
+  secondary: {}
+}, theme.hero || {});
+
+const allPosts = site.posts ? site.posts.toArray() : [];
+const latest = page.posts ? page.posts.toArray() : allPosts;
+const flagged = allPosts.filter((post) => post.featured || post.top);
+const featured = (flagged.length ? flagged : allPosts).slice(0, 3);
+const postCount = allPosts.length;
+const categoryCount = site.categories ? site.categories.length : 0;
+const tagCount = site.tags ? site.tags.length : 0;
+const primaryLink = fuyu_url(heroConf.primary && heroConf.primary.path);
+const secondaryLink = fuyu_url(heroConf.secondary && heroConf.secondary.path);
+const marqueeText = 'WRITE WITH CARE ✳ CODE & LIFE ✳ 浮屿 FUYU® ✳';
+%>
+<% if (heroConf.enable !== false) { %>
+  <section class="hero">
+    <div class="shell hero-shell">
+      <% if (heroConf.eyebrow) { %><p class="eyebrow hero-eyebrow"><%= heroConf.eyebrow %></p><% } %>
+      <h1 class="hero-title"><%= heroConf.title %></h1>
+      <% if (heroConf.subtitle) { %><p class="hero-sub"><%= heroConf.subtitle %></p><% } %>
+      <div class="hero-actions">
+        <% if (primaryLink) { %>
+          <a class="btn btn-accent" href="<%= url_for(primaryLink) %>">
+            <%= heroConf.primary.label || '阅读文章' %>
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="4" y1="12" x2="19" y2="12"></line><polyline points="13 6 19 12 13 18"></polyline></svg>
+          </a>
+        <% } %>
+        <% if (secondaryLink) { %>
+          <a class="btn btn-ghost" href="<%= url_for(secondaryLink) %>"><%= heroConf.secondary.label || '关于我' %></a>
+        <% } %>
+      </div>
+      <ul class="hero-stats">
+        <li><span class="stat-num"><%= String(postCount).padStart(2, '0') %></span><span class="stat-label">ARTICLES / 文章</span></li>
+        <li><span class="stat-num"><%= String(categoryCount).padStart(2, '0') %></span><span class="stat-label">CATEGORIES / 分类</span></li>
+        <li><span class="stat-num"><%= String(tagCount).padStart(2, '0') %></span><span class="stat-label">TAGS / 标签</span></li>
+      </ul>
+    </div>
+  </section>
+<% } %>
+
+<% if (featured.length) { %>
+  <section class="section section-paper">
+    <div class="shell">
+      <div class="section-head">
+        <span class="eyebrow">SELECTED / 精选</span>
+        <h2 class="section-title">值得先读的几篇</h2>
+      </div>
+      <div class="featured-grid">
+        <% featured.forEach((post, index) => { %>
+          <% const cats = post.categories ? post.categories.toArray() : []; %>
+          <article class="card featured-card reveal">
+            <span class="card-index"><%= String(index + 1).padStart(2, '0') %></span>
+            <h3 class="featured-title"><a href="<%= url_for(post.path) %>"><%= post.title %></a></h3>
+            <p class="card-text"><%= fuyu_text(post.description || post.excerpt || post.content, 96) %></p>
+            <div class="card-foot">
+              <time datetime="<%= post.date.toISOString() %>"><%= date(post.date, 'YYYY-MM-DD') %></time>
+              <span class="card-dot" aria-hidden="true">·</span>
+              <span><%= fuyu_minutes(post.content) %> 分钟</span>
+              <% if (cats.length) { %>
+                <span class="card-cat"><%= cats[0].name %></span>
+              <% } %>
+            </div>
+          </article>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+<% } %>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <% for (let i = 0; i < 6; i++) { %><span class="marquee-item"><%= marqueeText %></span><% } %>
+  </div>
+</div>
+
+<section class="section section-latest">
+  <div class="shell">
+    <div class="section-head section-head-row">
+      <div>
+        <span class="eyebrow">LATEST / 最新</span>
+        <h2 class="section-title">最近写下的</h2>
+      </div>
+      <a class="text-link" href="<%= url_for('/archives/') %>">全部归档 →</a>
+    </div>
+
+    <% if (latest.length) { %>
+      <ol class="post-list">
+        <% latest.forEach((post, index) => { %>
+          <% const cats = post.categories ? post.categories.toArray() : []; %>
+          <li class="post-row reveal">
+            <span class="post-num"><%= String(index + 1).padStart(2, '0') %></span>
+            <div class="post-main">
+              <h3 class="post-title"><a href="<%= url_for(post.path) %>"><%= post.title %></a></h3>
+              <p class="post-excerpt"><%= fuyu_text(post.description || post.excerpt || post.content, 110) %></p>
+              <div class="post-meta">
+                <time datetime="<%= post.date.toISOString() %>"><%= date(post.date, 'YYYY-MM-DD') %></time>
+                <% cats.forEach((cat) => { %>
+                  <a class="pill" href="<%= url_for(cat.path) %>"><%= cat.name %></a>
+                <% }); %>
+              </div>
+            </div>
+          </li>
+        <% }); %>
+      </ol>
+      <%- partial('_partial/pager') %>
+    <% } else { %>
+      <div class="empty-state">
+        <p class="empty-title">岛上还没有文字</p>
+        <p class="empty-desc">第一篇文章正在路上。</p>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<section class="closing">
+  <div class="shell closing-shell">
+    <span class="eyebrow closing-eyebrow">KEEP WRITING / 继续写</span>
+    <h2 class="closing-title">留下来的文字，<br>会替我记得那些时刻。</h2>
+    <a class="btn btn-accent" href="<%= url_for('/archives/') %>">
+      前往归档
+      <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="4" y1="12" x2="19" y2="12"></line><polyline points="13 6 19 12 13 18"></polyline></svg>
+    </a>
+  </div>
+</section>

@@ -1,0 +1,62 @@
+<%
+const albumGroups = Array.isArray(site.data.album) ? site.data.album : [];
+// 支持 album_list 中的多种写法：对象 / [url, 说明] / 纯字符串
+const normalizePhoto = (entry) => {
+  if (Array.isArray(entry)) return { src: fuyu_url(entry[0]), caption: String(entry[1] || '') };
+  if (typeof entry === 'string') return { src: fuyu_url(entry), caption: '' };
+  if (entry && typeof entry === 'object') {
+    return {
+      src: fuyu_url(entry.url || entry.src || entry.img || entry.image),
+      caption: String(entry.title || entry.description || entry.text || entry.name || '')
+    };
+  }
+  return { src: '', caption: '' };
+};
+const groupPhotos = (group) => (Array.isArray(group.album_list) ? group.album_list.map(normalizePhoto).filter((photo) => photo.src) : []);
+%>
+<header class="page-header">
+  <div class="shell">
+    <p class="eyebrow">ALBUM / 相册</p>
+    <h1 class="page-title"><%= page.title || '相册集' %></h1>
+    <p class="page-desc">共 <span class="mono"><%= albumGroups.length %></span> 个相册分组。</p>
+  </div>
+</header>
+
+<div class="shell">
+  <% if (page.content) { %>
+    <div class="page-content article-content"><%- page.content %></div>
+  <% } %>
+
+  <% if (albumGroups.length) { %>
+    <div class="album-grid">
+      <% albumGroups.forEach((group) => { %>
+        <%
+        const photos = groupPhotos(group);
+        const cover = fuyu_url(group.cover) || (photos[0] ? photos[0].src : '');
+        const href = fuyu_url(group.path_name);
+        %>
+        <article class="card album-card reveal">
+          <a class="album-cover-wrap" <% if (href) { %>href="<%= url_for(href) %>"<% } %>>
+            <% if (cover) { %>
+              <img class="album-cover" src="<%= cover %>" alt="" loading="lazy" decoding="async">
+            <% } else { %>
+              <span class="album-cover album-cover-empty" aria-hidden="true">EMPTY ALBUM</span>
+            <% } %>
+            <span class="album-count mono"><%= photos.length %> 张</span>
+          </a>
+          <div class="album-body">
+            <h2 class="album-name">
+              <% if (href) { %><a href="<%= url_for(href) %>"><%= group.class_name || '未命名相册' %></a><% } else { %><%= group.class_name || '未命名相册' %><% } %>
+            </h2>
+            <% if (group.description) { %><p class="album-desc"><%= group.description %></p><% } %>
+          </div>
+        </article>
+      <% }); %>
+    </div>
+  <% } else { %>
+    <div class="empty-state">
+      <p class="empty-title">相册还是空的</p>
+      <p class="empty-desc">在 <span class="mono">source/_data/album.yml</span> 里添加相册分组与照片。</p>
+    </div>
+  <% } %>
+</div>
