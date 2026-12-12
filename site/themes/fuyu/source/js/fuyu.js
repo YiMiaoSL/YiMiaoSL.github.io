@@ -511,6 +511,212 @@
     });
   }
 
+  /* ------------------------------------------------------------ 文章目录 */
+  function initToc() {
+    var article = document.querySelector('[data-article]');
+    var toc = document.querySelector('[data-toc]');
+    var nav = document.querySelector('[data-toc-nav]');
+    if (!article || !toc || !nav) return;
+
+    var heads = Array.prototype.slice.call(article.querySelectorAll('h1, h2, h3')).filter(function (head) {
+      return (head.textContent || '').trim();
+    });
+
+    if (heads.length < 2) {
+      toc.hidden = true;
+      return;
+    }
+
+    function slugify(text) {
+      return String(text).trim().toLowerCase()
+        .replace(/\s+/g, '-')
+        .replace(/[^\w\u4e00-\u9fa5-]/g, '');
+    }
+
+    var used = {};
+    var list = document.createElement('ol');
+    var links = [];
+
+    heads.forEach(function (head, index) {
+      if (!head.id) {
+        var base = slugify(head.textContent) || ('section-' + (index + 1));
+        var id = base;
+        var n = 2;
+        while (used[id] || document.getElementById(id)) {
+          id = base + '-' + (n++);
+        }
+        head.id = id;
+      }
+      used[head.id] = true;
+
+      var li = document.createElement('li');
+      var link = document.createElement('a');
+      link.className = 'toc-link level-' + head.tagName.charAt(1);
+      link.href = '#' + head.id;
+      link.textContent = head.textContent.trim();
+      li.appendChild(link);
+      list.appendChild(li);
+      links.push({ link: link, head: head });
+    });
+
+    nav.appendChild(list);
+
+    document.querySelectorAll('[data-toc-count]').forEach(function (el) {
+      el.textContent = String(heads.length);
+    });
+
+    var current = -1;
+    var ticking = false;
+
+    function updateActive() {
+      ticking = false;
+      var index = 0;
+      links.forEach(function (item, i) {
+        if (item.head.getBoundingClientRect().top - 110 <= 0) index = i;
+      });
+      if (index === current) return;
+      current = index;
+      links.forEach(function (item, i) {
+        item.link.classList.toggle('is-active', i === index);
+      });
+    }
+
+    window.addEventListener('scroll', function () {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(updateActive);
+    }, { passive: true });
+
+    updateActive();
+
+    links.forEach(function (item) {
+      item.link.addEventListener('click', function (event) {
+        event.preventDefault();
+        var top = item.head.getBoundingClientRect().top + window.pageYOffset - 88;
+        window.scrollTo({ top: top, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, '', '#' + item.head.id);
+        }
+        toc.classList.remove('is-open');
+      });
+    });
+
+    var toggle = document.querySelector('[data-toc-toggle]');
+    if (toggle) {
+      toggle.addEventListener('click', function () {
+        var open = toc.classList.toggle('is-open');
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    }
+
+    var topLink = document.querySelector('[data-toc-top]');
+    if (topLink) {
+      topLink.addEventListener('click', function (event) {
+        event.preventDefault();
+        window.scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+      });
+    }
+  }
+
+  /* -------------------------------------------------- 代码块卡片与折叠 */
+  function initCodeBlocks() {
+    var article = document.querySelector('[data-article]');
+    if (!article) return;
+
+    function markCopied(button) {
+      button.classList.add('is-done');
+      button.textContent = '已复制';
+      window.setTimeout(function () {
+        button.classList.remove('is-done');
+        button.textContent = '复制';
+      }, 1600);
+    }
+
+    function copyText(text, button) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          markCopied(button);
+        }).catch(function () {
+          button.textContent = '复制失败';
+        });
+        return;
+      }
+      var area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      try {
+        document.execCommand('copy');
+        markCopied(button);
+      } catch (err) {
+        button.textContent = '复制失败';
+      }
+      document.body.removeChild(area);
+    }
+
+    Array.prototype.slice.call(article.querySelectorAll('figure.highlight, pre')).forEach(function (block) {
+      if (block.closest('.code-card')) return;
+
+      var isFigure = block.tagName === 'FIGURE';
+      var pre = isFigure ? block.querySelector('pre') : block;
+      if (!pre) return;
+
+      var language = 'CODE';
+      var classNames = (block.className || '') + ' ' + (pre.className || '');
+      var matched = classNames.match(/(?:language-|highlight\s+)([\w+#.-]+)/i);
+      if (matched) language = matched[1];
+
+      var card = document.createElement('div');
+      card.className = 'code-card';
+
+      var head = document.createElement('div');
+      head.className = 'code-head';
+
+      var langEl = document.createElement('span');
+      langEl.className = 'code-lang';
+      langEl.textContent = language;
+
+      var tools = document.createElement('div');
+      tools.className = 'code-tools';
+
+      var copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'code-btn';
+      copyBtn.textContent = '复制';
+      copyBtn.addEventListener('click', function () {
+        copyText(pre.innerText, copyBtn);
+      });
+
+      var body = document.createElement('div');
+      body.className = 'code-body';
+
+      block.parentNode.insertBefore(card, block);
+      body.appendChild(block);
+      head.appendChild(langEl);
+      head.appendChild(tools);
+      tools.appendChild(copyBtn);
+      card.appendChild(head);
+      card.appendChild(body);
+
+      var lineCount = pre.querySelectorAll('.line').length || pre.textContent.split('\n').length;
+      if (lineCount > 18) {
+        card.classList.add('is-collapsed');
+        var expandBtn = document.createElement('button');
+        expandBtn.type = 'button';
+        expandBtn.className = 'code-btn';
+        expandBtn.textContent = '展开全部';
+        expandBtn.addEventListener('click', function () {
+          var collapsed = card.classList.toggle('is-collapsed');
+          expandBtn.textContent = collapsed ? '展开全部' : '收起';
+        });
+        tools.appendChild(expandBtn);
+      }
+    });
+  }
+
   /* ------------------------------------------------------------ 入场动效 */
   function initReveal() {
     var items = document.querySelectorAll('.reveal');
@@ -532,6 +738,8 @@
   function boot() {
     initHeader();
     initSearch();
+    initToc();
+    initCodeBlocks();
     initLightbox();
     initMusic();
     initGiscus();

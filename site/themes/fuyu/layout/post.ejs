@@ -26,38 +26,58 @@ const nextPost = page.next;
   </header>
 
   <div class="shell">
-    <div class="post-content article-content">
-      <%- page.content %>
-    </div>
+    <div class="post-layout">
+      <div class="post-main">
+        <div class="post-content article-content" data-article>
+          <%- page.content %>
+        </div>
 
-    <% if (postTags.length) { %>
-      <div class="post-tags">
-        <span class="eyebrow">TAGS / 标签</span>
-        <ul>
-          <% postTags.forEach((tag) => { %>
-            <li><a class="pill" href="<%= url_for(tag.path) %>">#<%= tag.name %></a></li>
-          <% }); %>
-        </ul>
+        <% if (postTags.length) { %>
+          <div class="post-tags">
+            <span class="eyebrow">TAGS / 标签</span>
+            <ul>
+              <% postTags.forEach((tag) => { %>
+                <li><a class="pill" href="<%= url_for(tag.path) %>">#<%= tag.name %></a></li>
+              <% }); %>
+            </ul>
+          </div>
+        <% } %>
+
+        <% if ((prevPost && prevPost.path) || (nextPost && nextPost.path)) { %>
+          <nav class="post-nav" aria-label="上一篇与下一篇">
+            <% if (prevPost && prevPost.path) { %>
+              <a class="post-nav-item" href="<%= url_for(prevPost.path) %>" rel="prev">
+                <span class="eyebrow">PREV / 上一篇</span>
+                <span class="post-nav-title"><%= prevPost.title %></span>
+              </a>
+            <% } %>
+            <% if (nextPost && nextPost.path) { %>
+              <a class="post-nav-item is-next" href="<%= url_for(nextPost.path) %>" rel="next">
+                <span class="eyebrow">NEXT / 下一篇</span>
+                <span class="post-nav-title"><%= nextPost.title %></span>
+              </a>
+            <% } %>
+          </nav>
+        <% } %>
+
+        <%- partial('_partial/giscus') %>
       </div>
-    <% } %>
 
-    <% if ((prevPost && prevPost.path) || (nextPost && nextPost.path)) { %>
-      <nav class="post-nav" aria-label="上一篇与下一篇">
-        <% if (prevPost && prevPost.path) { %>
-          <a class="post-nav-item" href="<%= url_for(prevPost.path) %>" rel="prev">
-            <span class="eyebrow">PREV / 上一篇</span>
-            <span class="post-nav-title"><%= prevPost.title %></span>
-          </a>
-        <% } %>
-        <% if (nextPost && nextPost.path) { %>
-          <a class="post-nav-item is-next" href="<%= url_for(nextPost.path) %>" rel="next">
-            <span class="eyebrow">NEXT / 下一篇</span>
-            <span class="post-nav-title"><%= nextPost.title %></span>
-          </a>
-        <% } %>
-      </nav>
-    <% } %>
-
-    <%- partial('_partial/giscus') %>
+      <aside class="toc" aria-label="文章目录" data-toc>
+        <div class="toc-card">
+          <p class="toc-title">
+            <span>目录</span>
+            <span class="toc-count" data-toc-count></span>
+          </p>
+          <button type="button" class="toc-toggle" data-toc-toggle aria-expanded="false" aria-controls="toc-nav">
+            <span>目录</span>
+            <span class="toc-count" data-toc-count></span>
+            <span class="toc-chevron" aria-hidden="true">⌄</span>
+          </button>
+          <nav class="toc-nav" id="toc-nav" data-toc-nav></nav>
+        </div>
+        <a class="toc-top" href="#top" data-toc-top>回到顶部 ↑</a>
+      </aside>
+    </div>
   </div>
 </article>
