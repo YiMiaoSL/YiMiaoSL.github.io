@@ -48,21 +48,22 @@ algolia_search:
 
 comments:
   use:
+    - Giscus
   text: true
   lazyload: false
   count: false
   card_post_count: false
 giscus:
-  repo:
-  repo_id:
-  category_id:
+  repo: YiMiaoSL/YiMiaoSL.github.io
+  repo_id: R_kgDOL_ZHZQ
+  category_id: DIC_kwDOL_ZHZc4DNQ7H
   theme:
     light: light
     dark: dark
   option:
     data-lang: zh-CN
     data-mapping: pathname
-    data-category:
+    data-category: Announcements
     data-input-position: bottom
     data-reactions-enabled: 1
 newest_comments:

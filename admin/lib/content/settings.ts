@@ -87,6 +87,12 @@ export function writeSettings(siteSource: string, themeSource: string, value: Se
   theme.setIn(["home_top", "title"], settings.appearance.homeTop.title);
   theme.setIn(["home_top", "subTitle"], settings.appearance.homeTop.subTitle);
   theme.setIn(["comments", "use"], settings.comments.use);
-  for (const key of ["repo", "repo_id", "category_id", "option"] as const) theme.setIn(["giscus", key], settings.comments.giscus[key]);
+  for (const key of ["repo", "repo_id", "category_id"] as const) theme.setIn(["giscus", key], settings.comments.giscus[key]);
+  const optionText = settings.comments.giscus.option.trim();
+  const option = optionText ? YAML.parse(optionText) : "";
+  if (optionText && (!option || typeof option !== "object" || Array.isArray(option))) {
+    throw new Error("Giscus option 必须是 YAML 键值对象");
+  }
+  theme.setIn(["giscus", "option"], option);
   return { siteSource: site.toString(), themeSource: theme.toString() };
 }
