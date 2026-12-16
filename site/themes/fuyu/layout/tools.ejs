@@ -1,0 +1,357 @@
+<header class="page-header">
+  <div class="shell">
+    <p class="eyebrow">TOOLBOX / 工具箱</p>
+    <h1 class="page-title"><%= page.title || '工具' %></h1>
+    <p class="page-desc">十三个随手可用的小工具，全部在浏览器本地运行，输入的内容不会离开这台设备。</p>
+  </div>
+</header>
+
+<div class="shell">
+  <div class="tool-tabs" role="tablist" aria-label="工具分类">
+    <button type="button" class="tool-tab is-active" role="tab" id="tab-dev" aria-controls="panel-dev" aria-selected="true" tabindex="0">开发者工具</button>
+    <button type="button" class="tool-tab" role="tab" id="tab-create" aria-controls="panel-create" aria-selected="false" tabindex="-1">创作工具</button>
+  </div>
+
+  <div class="tool-panel" id="panel-dev" role="tabpanel" aria-labelledby="tab-dev" tabindex="0">
+    <div class="tool-grid">
+
+      <!-- 01 JSON 格式化 -->
+      <article class="card tool-card" data-tool="json">
+        <header class="tool-head">
+          <p class="tool-tag">JSON</p>
+          <h2 class="tool-title">JSON 格式化</h2>
+          <p class="tool-desc">格式化、压缩与校验 JSON；语法出错时定位到出错的行。</p>
+        </header>
+        <div class="tool-body">
+          <label class="tool-label" for="json-input">输入</label>
+          <textarea class="tool-textarea" id="json-input" rows="6" spellcheck="false" placeholder='{"site": "浮屿", "tools": 13}'></textarea>
+          <div class="tool-row">
+            <label class="tool-label" for="json-indent">缩进</label>
+            <select class="tool-select" id="json-indent">
+              <option value="2">2 空格</option>
+              <option value="4">4 空格</option>
+            </select>
+          </div>
+          <div class="tool-actions">
+            <button type="button" class="pill pill-accent" data-act="json-format">格式化</button>
+            <button type="button" class="pill" data-act="json-minify">压缩</button>
+            <button type="button" class="pill" data-act="json-validate">校验</button>
+            <button type="button" class="pill" data-copy-target="json-out">复制</button>
+          </div>
+          <p class="tool-status" data-status aria-live="polite"></p>
+          <pre class="tool-out" id="json-out" data-placeholder="结果会显示在这里"></pre>
+        </div>
+      </article>
+
+      <!-- 02 Base64 -->
+      <article class="card tool-card" data-tool="base64">
+        <header class="tool-head">
+          <p class="tool-tag">Base64</p>
+          <h2 class="tool-title">Base64 编解码</h2>
+          <p class="tool-desc">按 UTF-8 处理中文，编码与解码双向可用，非法输入会给出提示。</p>
+        </header>
+        <div class="tool-body">
+          <label class="tool-label" for="b64-input">输入</label>
+          <textarea class="tool-textarea" id="b64-input" rows="5" spellcheck="false" placeholder="浮屿 FUYU"></textarea>
+          <div class="tool-actions">
+            <button type="button" class="pill pill-accent" data-act="b64-encode">编码</button>
+            <button type="button" class="pill" data-act="b64-decode">解码</button>
+            <button type="button" class="pill" data-copy-target="b64-out">复制</button>
+          </div>
+          <p class="tool-status" data-status aria-live="polite"></p>
+          <pre class="tool-out" id="b64-out" data-placeholder="结果会显示在这里"></pre>
+        </div>
+      </article>
+
+      <!-- 03 URL 编解码 -->
+      <article class="card tool-card" data-tool="url">
+        <header class="tool-head">
+          <p class="tool-tag">URL</p>
+          <h2 class="tool-title">URL 编解码</h2>
+          <p class="tool-desc">基于 encodeURIComponent 与 decodeURIComponent 的双向转换。</p>
+        </header>
+        <div class="tool-body">
+          <label class="tool-label" for="url-input">输入</label>
+          <textarea class="tool-textarea" id="url-input" rows="5" spellcheck="false" placeholder="https://example.com/搜索?q=浮屿"></textarea>
+          <div class="tool-actions">
+            <button type="button" class="pill pill-accent" data-act="url-encode">编码</button>
+            <button type="button" class="pill" data-act="url-decode">解码</button>
+            <button type="button" class="pill" data-copy-target="url-out">复制</button>
+          </div>
+          <p class="tool-status" data-status aria-live="polite"></p>
+          <pre class="tool-out" id="url-out" data-placeholder="结果会显示在这里"></pre>
+        </div>
+      </article>
+
+      <!-- 04 时间戳转换 -->
+      <article class="card tool-card" data-tool="time">
+        <header class="tool-head">
+          <p class="tool-tag">TIMESTAMP</p>
+          <h2 class="tool-title">时间戳转换</h2>
+          <p class="tool-desc">秒与毫秒自动识别，时间戳与本地日期时间互相转换。</p>
+        </header>
+        <div class="tool-body">
+          <label class="tool-label" for="ts-input">时间戳（秒 / 毫秒）</label>
+          <input class="tool-input" type="text" id="ts-input" inputmode="numeric" autocomplete="off" placeholder="1735689600">
+          <div class="tool-actions">
+            <button type="button" class="pill pill-accent" data-act="ts-convert">转换</button>
+            <button type="button" class="pill" data-act="ts-now">现在</button>
+          </div>
+          <label class="tool-label" for="dt-input">日期时间</label>
+          <input class="tool-input" type="datetime-local" id="dt-input">
+          <div class="tool-actions">
+            <button type="button" class="pill" data-act="dt-convert">日期 → 时间戳</button>
+            <button type="button" class="pill" data-copy-target="time-out">复制</button>
+          </div>
+          <p class="tool-status" data-status aria-live="polite"></p>
+          <pre class="tool-out" id="time-out" data-placeholder="结果会显示在这里"></pre>
+        </div>
+      </article>
+
+      <!-- 05 哈希计算 -->
+      <article class="card tool-card" data-tool="hash">
+        <header class="tool-head">
+          <p class="tool-tag">HASH</p>
+          <h2 class="tool-title">哈希计算</h2>
+          <p class="tool-desc">SHA 系列使用浏览器原生 Web Crypto，MD5 为内置实现，均在本机计算。</p>
+        </header>
+        <div class="tool-body">
+          <label class="tool-label" for="hash-input">输入文本</label>
+          <textarea class="tool-textarea" id="hash-input" rows="4" spellcheck="false" placeholder="浮屿 FUYU"></textarea>
+          <div class="tool-row">
+            <label class="tool-label" for="hash-algo">算法</label>
+            <select class="tool-select" id="hash-algo">
+              <option value="MD5">MD5</option>
+              <option value="SHA-1">SHA-1</option>
+              <option value="SHA-256" selected>SHA-256</option>
+              <option value="SHA-384">SHA-384</option>
+              <option value="SHA-512">SHA-512</option>
+            </select>
+          </div>
+          <div class="tool-actions">
+            <button type="button" class="pill pill-accent" data-act="hash-run">计算哈希</button>
+            <button type="button" class="pill" data-copy-target="hash-out">复制</button>
+          </div>
+          <p class="tool-status" data-status aria-live="polite"></p>
+          <pre class="tool-out" id="hash-out" data-placeholder="结果会显示在这里"></pre>
+        </div>
+      </article>
+
+      <!-- 06 颜色转换 -->
+      <article class="card tool-card" data-tool="color">
+        <header class="tool-head">
+          <p class="tool-tag">COLOR</p>
+          <h2 class="tool-title">颜色转换</h2>
+          <p class="tool-desc">输入 HEX、RGB 或 HSL 任意一种，输出另外两种并预览色块。</p>
+        </header>
+        <div class="tool-body">
+          <label class="tool-label" for="color-input">颜色值</label>
+          <div class="tool-row">
+            <input class="tool-input" type="text" id="color-input" autocomplete="off" spellcheck="false" placeholder="#18352D">
+            <span class="tool-swatch" id="color-swatch" aria-hidden="true"></span>
+          </div>
+          <div class="tool-actions">
+            <button type="button" class="pill pill-accent" data-act="color-convert">转换</button>
+            <button type="button" class="pill" data-copy-target="color-out">复制</button>
+          </div>
+          <p class="tool-status" data-status aria-live="polite"></p>
+          <pre class="tool-out" id="color-out" data-placeholder="结果会显示在这里"></pre>
+        </div>
+      </article>
+
+      <!-- 07 正则测试 -->
+      <article class="card tool-card" data-tool="regex">
+        <header class="tool-head">
+          <p class="tool-tag">REGEX</p>
+          <h2 class="tool-title">正则测试</h2>
+          <p class="tool-desc">显示匹配次数、每个匹配的索引位置与全部捕获组，支持 g / i / m / s。</p>
+        </header>
+        <div class="tool-body">
+          <label class="tool-label" for="re-pattern">正则表达式</label>
+          <input class="tool-input" type="text" id="re-pattern" autocomplete="off" spellcheck="false" placeholder="(\w+)@(\w+\.\w+)">
+          <div class="tool-row" role="group" aria-label="正则修饰符">
+            <label class="tool-check"><input type="checkbox" value="g" data-re-flag checked> g 全局</label>
+            <label class="tool-check"><input type="checkbox" value="i" data-re-flag> i 忽略大小写</label>
+            <label class="tool-check"><input type="checkbox" value="m" data-re-flag> m 多行</label>
+            <label class="tool-check"><input type="checkbox" value="s" data-re-flag> s 点号匹配换行</label>
+          </div>
+          <label class="tool-label" for="re-text">测试文本</label>
+          <textarea class="tool-textarea" id="re-text" rows="5" spellcheck="false" placeholder="hello@fuyu.dev"></textarea>
+          <div class="tool-actions">
+            <button type="button" class="pill pill-accent" data-act="re-run">测试</button>
+            <button type="button" class="pill" data-copy-target="re-out">复制</button>
+          </div>
+          <p class="tool-status" data-status aria-live="polite"></p>
+          <pre class="tool-out" id="re-out" data-placeholder="结果会显示在这里"></pre>
+        </div>
+      </article>
+
+      <!-- 08 UUID -->
+      <article class="card tool-card" data-tool="uuid">
+        <header class="tool-head">
+          <p class="tool-tag">UUID</p>
+          <h2 class="tool-title">UUID 生成</h2>
+          <p class="tool-desc">基于 crypto.getRandomValues 生成符合 RFC 4122 的 v4 UUID。</p>
+        </header>
+        <div class="tool-body">
+          <div class="tool-row">
+            <label class="tool-label" for="uuid-count">数量</label>
+            <input class="tool-input tool-input--sm" type="number" id="uuid-count" min="1" max="50" step="1" value="5">
+            <label class="tool-check"><input type="checkbox" id="uuid-upper"> 大写</label>
+            <label class="tool-check"><input type="checkbox" id="uuid-nohyphen"> 去掉连字符</label>
+          </div>
+          <div class="tool-actions">
+            <button type="button" class="pill pill-accent" data-act="uuid-run">生成</button>
+            <button type="button" class="pill" data-copy-target="uuid-out">复制</button>
+          </div>
+          <p class="tool-status" data-status aria-live="polite"></p>
+          <pre class="tool-out" id="uuid-out" data-placeholder="结果会显示在这里"></pre>
+        </div>
+      </article>
+
+    </div>
+  </div>
+
+  <div class="tool-panel" id="panel-create" role="tabpanel" aria-labelledby="tab-create" tabindex="0" hidden>
+    <div class="tool-grid">
+
+      <!-- 09 字数统计 -->
+      <article class="card tool-card" data-tool="wordcount">
+        <header class="tool-head">
+          <p class="tool-tag">WORDS</p>
+          <h2 class="tool-title">字数统计</h2>
+          <p class="tool-desc">中文按字、英文按词，实时统计字符、段落与预计阅读时长。</p>
+        </header>
+        <div class="tool-body">
+          <label class="tool-label" for="wc-input">输入文本</label>
+          <textarea class="tool-textarea" id="wc-input" rows="7" placeholder="在中英文混排的段落里，看看这一行有多少字。"></textarea>
+          <div class="tool-actions">
+            <button type="button" class="pill" data-act="wc-clear">清空</button>
+          </div>
+          <dl class="tool-stats">
+            <div class="tool-stat"><dt>总字数</dt><dd id="wc-total">0</dd></div>
+            <div class="tool-stat"><dt>字符数（含空格）</dt><dd id="wc-chars">0</dd></div>
+            <div class="tool-stat"><dt>字符数（不含空格）</dt><dd id="wc-chars-ns">0</dd></div>
+            <div class="tool-stat"><dt>段落数</dt><dd id="wc-paragraphs">0</dd></div>
+            <div class="tool-stat"><dt>行数</dt><dd id="wc-lines">0</dd></div>
+            <div class="tool-stat"><dt>预计阅读</dt><dd id="wc-read">0 分钟</dd></div>
+          </dl>
+        </div>
+      </article>
+
+      <!-- 10 Markdown 表格 -->
+      <article class="card tool-card" data-tool="mdtable">
+        <header class="tool-head">
+          <p class="tool-tag">MARKDOWN</p>
+          <h2 class="tool-title">Markdown 表格生成</h2>
+          <p class="tool-desc">选择行列数，填写表头后生成可直接粘贴的表格源码。</p>
+        </header>
+        <div class="tool-body">
+          <div class="tool-row">
+            <label class="tool-label" for="md-rows">数据行数</label>
+            <input class="tool-input tool-input--sm" type="number" id="md-rows" min="1" max="15" step="1" value="3">
+            <label class="tool-label" for="md-cols">列数</label>
+            <input class="tool-input tool-input--sm" type="number" id="md-cols" min="1" max="15" step="1" value="3">
+          </div>
+          <div class="tool-actions">
+            <button type="button" class="pill" data-act="md-build">生成表头输入</button>
+            <button type="button" class="pill pill-accent" data-act="md-generate">生成源码</button>
+            <button type="button" class="pill" data-copy-target="md-out">复制</button>
+          </div>
+          <div class="tool-head-grid" id="md-head" data-md-head-wrap></div>
+          <p class="tool-status" data-status aria-live="polite"></p>
+          <pre class="tool-out" id="md-out" data-placeholder="结果会显示在这里"></pre>
+        </div>
+      </article>
+
+      <!-- 11 图片压缩 -->
+      <article class="card tool-card" data-tool="image">
+        <header class="tool-head">
+          <p class="tool-tag">IMAGE</p>
+          <h2 class="tool-title">图片压缩</h2>
+          <p class="tool-desc">用 Canvas 在本地按质量与最大宽度重新编码，输出 JPEG 并可直接下载。</p>
+        </header>
+        <div class="tool-body">
+          <label class="tool-label" for="img-file">选择本地图片</label>
+          <input class="tool-file" type="file" id="img-file" accept="image/jpeg,image/png,image/webp">
+          <div class="tool-row">
+            <label class="tool-label" for="img-quality">质量</label>
+            <input class="tool-range" type="range" id="img-quality" min="0.1" max="1" step="0.05" value="0.7">
+            <span class="tool-mini" id="img-quality-val">0.70</span>
+          </div>
+          <div class="tool-row">
+            <label class="tool-label" for="img-maxw">最大宽度</label>
+            <input class="tool-input tool-input--sm" type="number" id="img-maxw" min="100" max="6000" step="50" value="1600">
+            <span class="tool-mini">px</span>
+          </div>
+          <div class="tool-actions">
+            <button type="button" class="pill pill-accent" data-act="img-run">压缩</button>
+            <a class="pill tool-link" id="img-download" download hidden>下载压缩结果</a>
+          </div>
+          <p class="tool-status" data-status aria-live="polite">图片只在本地处理，不会上传。</p>
+          <img class="tool-preview" id="img-preview" alt="压缩后的图片预览" hidden>
+          <pre class="tool-out" id="img-out" data-placeholder="压缩结果会显示在这里" hidden></pre>
+        </div>
+      </article>
+
+      <!-- 12 随机密码 -->
+      <article class="card tool-card" data-tool="password">
+        <header class="tool-head">
+          <p class="tool-tag">PASSWORD</p>
+          <h2 class="tool-title">随机密码</h2>
+          <p class="tool-desc">长度 4 至 64，可自选字符类型，使用密码学安全随机数生成。</p>
+        </header>
+        <div class="tool-body">
+          <div class="tool-row">
+            <label class="tool-label" for="pw-len">长度</label>
+            <input class="tool-range" type="range" id="pw-len" min="4" max="64" step="1" value="16">
+            <span class="tool-mini" id="pw-len-val">16</span>
+          </div>
+          <div class="tool-row" role="group" aria-label="字符类型">
+            <label class="tool-check"><input type="checkbox" id="pw-upper" checked> 大写</label>
+            <label class="tool-check"><input type="checkbox" id="pw-lower" checked> 小写</label>
+            <label class="tool-check"><input type="checkbox" id="pw-digit" checked> 数字</label>
+            <label class="tool-check"><input type="checkbox" id="pw-symbol" checked> 符号</label>
+          </div>
+          <div class="tool-actions">
+            <button type="button" class="pill pill-accent" data-act="pw-run">生成密码</button>
+            <button type="button" class="pill" data-copy-target="pw-out">复制</button>
+          </div>
+          <p class="tool-status" data-status aria-live="polite"></p>
+          <pre class="tool-out" id="pw-out" data-placeholder="结果会显示在这里"></pre>
+        </div>
+      </article>
+
+      <!-- 13 单位换算 -->
+      <article class="card tool-card" data-tool="units">
+        <header class="tool-head">
+          <p class="tool-tag">UNITS</p>
+          <h2 class="tool-title">单位换算</h2>
+          <p class="tool-desc">长度、重量与温度三组单位，输入后即时换算。</p>
+        </header>
+        <div class="tool-body">
+          <div class="tool-seg" role="group" aria-label="单位类型">
+            <button type="button" class="pill" data-unit-group="length" aria-pressed="true">长度</button>
+            <button type="button" class="pill" data-unit-group="weight" aria-pressed="false">重量</button>
+            <button type="button" class="pill" data-unit-group="temp" aria-pressed="false">温度</button>
+          </div>
+          <div class="tool-row">
+            <label class="tool-label" for="unit-value">数值</label>
+            <input class="tool-input" type="number" id="unit-value" step="any" value="1">
+          </div>
+          <div class="tool-row">
+            <label class="tool-label" for="unit-from">源单位</label>
+            <select class="tool-select" id="unit-from"></select>
+          </div>
+          <div class="tool-actions">
+            <button type="button" class="pill" data-copy-target="unit-out">复制</button>
+          </div>
+          <pre class="tool-out" id="unit-out" data-placeholder="换算结果会显示在这里"></pre>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</div>
+
+<script src="<%= url_for('/js/tools.js') %>" defer></script>

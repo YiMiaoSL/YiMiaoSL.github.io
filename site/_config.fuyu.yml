@@ -28,6 +28,8 @@ nav:
     path: /categories/
   - label: 标签
     path: /tags/
+  - label: 工具
+    path: /tools/
   - label: 友链
     path: /link/
   - label: 生活
