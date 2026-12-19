@@ -3,7 +3,7 @@ title: 【网络】BF3 网卡到底是什么？一文讲清 NVIDIA BlueField-3 D
 slug: 【网络】BF3-网卡到底是什么？一文讲清-NVIDIA-BlueField-3-DPU-的定位、参数与运维要点
 permalink: 2026/12/19/【网络】BF3-网卡到底是什么？一文讲清-NVIDIA-BlueField-3-DPU-的定位、参数与运维要点/
 date: '2026-12-19 16:11:33'
-updated: '2026-12-19 08:15:10'
+updated: '2026-12-19 16:15:28'
 tags:
   - 技术、网络、运维
 categories:
