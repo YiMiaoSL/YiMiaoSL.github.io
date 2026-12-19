@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>project2016安装与office 365冲突问题 · 浮屿</title>
+<meta name="description" content="project2016安装与office 365冲突问题 老样子，我们直接开门见山 首先我们先介绍一种很不推荐，但也一针见效的方法（） 1.虚拟机法（可忽略） 简单说就是你现在的电脑系统中安装了正版office，但又不想卸载或者使用其他方法去破坏你的office环境，那么我们现在就可以使用 虚拟化技…">
+<meta name="author" content="YiMiaoSL">
+<meta name="theme-color" content="#173F33">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="/favicon.ico">
+<link rel="canonical" href="https://yimiaosl.github.io/2025/04/04/project2016%E5%AE%89%E8%A3%85%E4%B8%8Eoffice%20365%E5%86%B2%E7%AA%81%E9%97%AE%E9%A2%98/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="浮屿">
+<meta property="og:title" content="project2016安装与office 365冲突问题 · 浮屿">
+<meta property="og:description" content="project2016安装与office 365冲突问题 老样子，我们直接开门见山 首先我们先介绍一种很不推荐，但也一针见效的方法（） 1.虚拟机法（可忽略） 简单说就是你现在的电脑系统中安装了正版office，但又不想卸载或者使用其他方法去破坏你的office环境，那么我们现在就可以使用 虚拟化技…">
+<meta property="og:url" content="https://yimiaosl.github.io/2025/04/04/project2016%E5%AE%89%E8%A3%85%E4%B8%8Eoffice%20365%E5%86%B2%E7%AA%81%E9%97%AE%E9%A2%98/">
+<meta property="og:image" content="https://yimiaosl.github.io/favicon.ico">
+<meta property="og:locale" content="zh-CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="project2016安装与office 365冲突问题 · 浮屿">
+<meta name="twitter:description" content="project2016安装与office 365冲突问题 老样子，我们直接开门见山 首先我们先介绍一种很不推荐，但也一针见效的方法（） 1.虚拟机法（可忽略） 简单说就是你现在的电脑系统中安装了正版office，但又不想卸载或者使用其他方法去破坏你的office环境，那么我们现在就可以使用 虚拟化技…">
+<meta name="twitter:image" content="https://yimiaosl.github.io/favicon.ico">
+<link rel="stylesheet" href="/css/fuyu.css">
+<script src="/js/fuyu.js" defer></script>
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="浮屿" type="application/atom+xml">
+</head>
+<body class="fuyu-body" data-root="/">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  
+<header class="site-header">
+  <div class="shell header-shell">
+    <a class="brand" href="/">
+      <span class="brand-name">浮屿</span>
+      <span class="brand-en">FUYU<sup>®</sup></span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="主导航">
+      <ul class="nav-list">
+        
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">首页</a>
+            </li>
+          
+        
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/">文章</a>
+            </li>
+          
+        
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">分类</a>
+            </li>
+          
+        
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/">标签</a>
+            </li>
+          
+        
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tools/">工具</a>
+            </li>
+          
+        
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/link/">友链</a>
+            </li>
+          
+        
+          
+            <li class="nav-item has-sub">
+              <button type="button" class="nav-link nav-trigger" aria-expanded="false" aria-haspopup="true">
+                生活
+                <span class="nav-caret" aria-hidden="true"></span>
+              </button>
+              <ul class="nav-sub">
+                
+                  <li>
+                    <a class="nav-sub-link" href="/essay/">闲言碎语</a>
+                  </li>
+                
+                  <li>
+                    <a class="nav-sub-link" href="/album/">相册</a>
+                  </li>
+                
+                  <li>
+                    <a class="nav-sub-link" href="/music/">音乐</a>
+                  </li>
+                
+                  <li>
+                    <a class="nav-sub-link" href="/bangumis/">追番</a>
+                  </li>
+                
+                  <li>
+                    <a class="nav-sub-link" href="/equipment/">装备</a>
+                  </li>
+                
+                  <li>
+                    <a class="nav-sub-link" href="/comments/">留言板</a>
+                  </li>
+                
+              </ul>
+            </li>
+          
+        
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">关于</a>
+            </li>
+          
+        
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <button type="button" class="icon-btn" data-search-open aria-label="搜索文章" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
+      </button>
+      <button type="button" class="icon-btn nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="打开菜单">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="3" y1="7" x2="21" y2="7"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="17" x2="21" y2="17"></line></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-nav" id="mobile-nav" hidden>
+  <div class="mobile-nav-panel" role="dialog" aria-modal="true" aria-label="站点导航">
+    <div class="mobile-nav-head">
+      <span class="eyebrow">MENU / 导航</span>
+      <button type="button" class="icon-btn" data-nav-close aria-label="关闭菜单">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="5" y1="5" x2="19" y2="19"></line><line x1="19" y1="5" x2="5" y2="19"></line></svg>
+      </button>
+    </div>
+    <ul class="mobile-nav-list">
+      
+        
+          <li><a href="/">首页</a></li>
+        
+      
+        
+          <li><a href="/archives/">文章</a></li>
+        
+      
+        
+          <li><a href="/categories/">分类</a></li>
+        
+      
+        
+          <li><a href="/tags/">标签</a></li>
+        
+      
+        
+          <li><a href="/tools/">工具</a></li>
+        
+      
+        
+          <li><a href="/link/">友链</a></li>
+        
+      
+        
+          <li class="mobile-nav-group">
+            <span class="mobile-nav-group-label">生活</span>
+            <ul>
+              
+                <li><a href="/essay/">闲言碎语</a></li>
+              
+                <li><a href="/album/">相册</a></li>
+              
+                <li><a href="/music/">音乐</a></li>
+              
+                <li><a href="/bangumis/">追番</a></li>
+              
+                <li><a href="/equipment/">装备</a></li>
+              
+                <li><a href="/comments/">留言板</a></li>
+              
+            </ul>
+          </li>
+        
+      
+        
+          <li><a href="/about/">关于</a></li>
+        
+      
+    </ul>
+  </div>
+</div>
+
+  <main id="main" class="site-main">
+    
+<article class="post">
+  <header class="post-header">
+    <div class="shell">
+      <p class="post-labels">
+        
+        <time datetime="2025-04-04T05:54:15.000Z">2025-04-04</time>
+        <span class="label-sep" aria-hidden="true">/</span>
+        <span>3 分钟阅读</span>
+        
+          <span class="label-sep" aria-hidden="true">/</span>
+          <span>更新于 2025-04-06</span>
+        
+      </p>
+      <h1 class="post-heading">project2016安装与office 365冲突问题</h1>
+      
+    </div>
+  </header>
+
+  <div class="shell">
+    <div class="post-layout">
+      <div class="post-main">
+        <div class="post-content article-content" data-article>
+          <h1 id="project2016安装与office-365冲突问题"><a href="#project2016安装与office-365冲突问题" class="headerlink" title="project2016安装与office 365冲突问题"></a>project2016安装与office 365冲突问题</h1><p>老样子，我们直接开门见山</p>
+<p>首先我们先介绍一种很不推荐，但也一针见效的方法（）</p>
+<h2 id="1-虚拟机法（可忽略）"><a href="#1-虚拟机法（可忽略）" class="headerlink" title="1.虚拟机法（可忽略）"></a>1.虚拟机法（可忽略）</h2><p>简单说就是你现在的电脑系统中安装了正版office，但又不想卸载或者使用其他方法去破坏你的office环境，那么我们现在就可以使用<strong>虚拟化技术</strong>，在你的主系统之上使用虚拟化技术+虚拟机搭建工具搭建一个你喜欢的其他版本windows操作系统，而这个windows系统肯定不是生来就有office的（自己买的笔记本上有的厂商会自带正版office但也需要在规定时间内激活），所以我们可以在这个虚拟机”为所欲为”当然也不会与我们今天要安装的project2016冲突。但这种方法很不推荐，因为在一个操作系统上再跑一个系统无疑是对你电脑🖥硬件配置的一大挑战。后期会出一期虚拟机的使用教程，当然这个方法并不是我们今天的重点。</p>
+<h2 id="2-office-tool-plus部署法"><a href="#2-office-tool-plus部署法" class="headerlink" title="2.office tool plus部署法"></a>2.office tool plus部署法</h2><p>这个方法应该是全网比较有效的方法了</p>
+<p>我们操作起来</p>
+<p>这个方法需要以下这两个工具</p>
+<p>这里提供两种下载方法，网站下载和网盘下载</p>
+<h3 id="网站下载"><a href="#网站下载" class="headerlink" title="网站下载"></a>网站下载</h3><p>KMS激活工具 HEU KMS Activator v42.0.0-爱纯净 (aichunjing.com)，里边有很多版本，找个最新的。</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">office tool plus工具：这个是官网进入下载即可 (https://otp.landian.vip/zh-cn/)</span><br></pre></td></tr></table></figure>
+
+<h3 id="网盘下载"><a href="#网盘下载" class="headerlink" title="网盘下载"></a>网盘下载</h3><p>链接:<a target="_blank" rel="noopener" href="https://pan.baidu.com/s/1so7nE_IwQqQTl0s7M8me6Q?pwd=8421">https://pan.baidu.com/s/1so7nE_IwQqQTl0s7M8me6Q?pwd&#x3D;8421</a></p>
+<p>提取码:8421（永久有效）</p>
+<p>下载好这两个工具后</p>
+<p>一、office tool plus部署<br>1.先解压第一个压缩包office tool…，得到</p>
+<p><img src="https://img.picui.cn/free/2025/04/29/681095b178131.png"></p>
+<p>2.之后在 双击office tool plus安装</p>
+<p><img src="https://img.picui.cn/free/2025/04/29/68109578da4df.png"></p>
+<p>3.安装成功后打开office tool plus，可能桌面上没有快捷方式，自行在菜单栏搜索打开</p>
+<p><img src="https://img.picui.cn/free/2025/04/29/68109753285ba.png"></p>
+<p>4.点击部署</p>
+<p><img src="https://img.picui.cn/free/2025/04/29/6810957924d58.png"></p>
+<p>5.下拉找到添加产品，点击</p>
+<p><img src="https://img.picui.cn/free/2025/04/29/68109579466d0.png"></p>
+<p>6.在对话框输入project 标准版 2016，并点击确认</p>
+<p><img src="https://img.picui.cn/free/2025/04/29/68109575eb6ac.png"></p>
+<p>7.之后拉到上面来，点击开始部署，部署完毕后project2016已经安装完毕</p>
+<p><img src="https://img.picui.cn/free/2025/04/29/681095761704b.png"></p>
+<p>此时我们的project2016就安装成功啦，但是因为是正版的所以我们还需要激活，网上的激活码大多都不可用了，所以我们选择HEU_KMS激活工具</p>
+<p>二、使用激活工具激活project2016<br>1.接下来解压第二个压缩包（在这之前请关闭你电脑的杀毒软件）HEU_KMS</p>
+<p><img src="https://img.picui.cn/free/2025/04/29/6810957601c2d.png"></p>
+<p>2.安装成功后，它会自动启动，此时根据图片进行</p>
+<p><img src="https://img.picui.cn/free/2025/04/29/681095769c05b.png"></p>
+<p>3.等待激活后没出意外，查看一下激活状态，显示成下图这样，就搞定了。</p>
+<p><img src="https://img.picui.cn/free/2025/04/29/6810957681237.png"></p>
+<p>4.此时在桌面搜索栏输入project，打开即可使用</p>
+<p><img src="https://img.picui.cn/free/2025/04/29/681095b1a9163.png"></p>
+<p>那么我们这次的软件分享就到此结束，有任何问题可以在评论区提问哦！</p>
+<p>一秒SL</p>
+
+        </div>
+
+        
+          <div class="post-tags">
+            <span class="eyebrow">TAGS / 标签</span>
+            <ul>
+              
+                <li><a class="pill" href="/tags/%E8%BD%AF%E4%BB%B6%E7%9B%B8%E5%85%B3%E9%97%AE%E9%A2%98/">#软件相关问题</a></li>
+              
+            </ul>
+          </div>
+        
+
+        
+          <nav class="post-nav" aria-label="上一篇与下一篇">
+            
+              <a class="post-nav-item" href="/2026/12/16/%E6%88%91%E6%8A%8A-B-%E7%AB%99%E7%9A%84%E3%80%8C%E8%A7%82%E7%9C%8B%E5%8E%86%E5%8F%B2-+-%E6%94%B6%E8%97%8F%E3%80%8D%E5%81%9A%E6%88%90%E4%BA%86%E4%B8%80%E4%B8%AA%E7%BA%AF%E5%89%8D%E7%AB%AF%E6%95%B0%E6%8D%AE%E7%9C%8B%E6%9D%BF/" rel="prev">
+                <span class="eyebrow">PREV / 上一篇</span>
+                <span class="post-nav-title">我把 B 站的「观看历史 + 收藏」做成了一个纯前端数据看板</span>
+              </a>
+            
+            
+              <a class="post-nav-item is-next" href="/2024/05/23/%E8%88%AA%E7%A9%BA%E8%AE%A2%E7%A5%A8%E7%B3%BB%E7%BB%9F-%E8%AF%BE%E7%A8%8B%E8%AE%BE%E8%AE%A1/" rel="next">
+                <span class="eyebrow">NEXT / 下一篇</span>
+                <span class="post-nav-title">航空订票系统-课程设计</span>
+              </a>
+            
+          </nav>
+        
+
+        
+
+<section class="comments-block" id="comments">
+  <div class="section-head">
+    <span class="eyebrow">COMMENTS / 评论</span>
+    <h2 class="section-title">留下你的想法</h2>
+    <p class="section-desc">评论区基于 GitHub Discussions，需要登录 GitHub 账号后发言。</p>
+  </div>
+  <div class="giscus"
+    data-giscus
+    data-repo="YiMiaoSL/YiMiaoSL.github.io"
+    data-repo-id="R_kgDOL_ZHZQ"
+    data-category-id="DIC_kwDOL_ZHZc4DNQ7H"
+    data-mapping="pathname"
+    data-category="Announcements"
+    data-lang="zh-CN"
+    data-input-position="bottom"
+    data-reactions-enabled="1"
+    data-theme-light="light"
+    data-theme-dark="dark">
+  </div>
+  <noscript><p class="empty-note">启用 JavaScript 后可加载评论区。</p></noscript>
+</section>
+
+
+      </div>
+
+      <aside class="toc" aria-label="文章目录" data-toc>
+        <div class="toc-card">
+          <p class="toc-title">
+            <span>目录</span>
+            <span class="toc-count" data-toc-count></span>
+          </p>
+          <button type="button" class="toc-toggle" data-toc-toggle aria-expanded="false" aria-controls="toc-nav">
+            <span>目录</span>
+            <span class="toc-count" data-toc-count></span>
+            <span class="toc-chevron" aria-hidden="true">⌄</span>
+          </button>
+          <nav class="toc-nav" id="toc-nav" data-toc-nav></nav>
+        </div>
+        <a class="toc-top" href="#top" data-toc-top>回到顶部 ↑</a>
+      </aside>
+    </div>
+  </div>
+</article>
+
+  </main>
+  
+<footer class="site-footer">
+  <div class="shell footer-shell">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <p class="footer-mark">浮屿 FUYU®</p>
+        <p class="footer-note">浮屿是一座小岛，收留写不完的想法。</p>
+        
+          <a class="footer-mail" href="mailto:YiMiaoSL@users.noreply.github.com">YiMiaoSL@users.noreply.github.com</a>
+        
+      </div>
+
+      
+        <nav class="footer-nav" aria-label="页脚导航">
+          <span class="eyebrow footer-eyebrow">EXPLORE / 探索</span>
+          <ul>
+            
+              
+                <li><a href="/archives/">归档</a></li>
+              
+            
+              
+                <li><a href="/categories/">分类</a></li>
+              
+            
+              
+                <li><a href="/tags/">标签</a></li>
+              
+            
+              
+                <li><a href="/about/">关于</a></li>
+              
+            
+          </ul>
+        </nav>
+      
+
+      
+        <div class="footer-social">
+          <span class="eyebrow footer-eyebrow">ELSEWHERE / 关注</span>
+          <ul>
+            
+              
+              
+                <li>
+                  <a href="https://github.com/YiMiaoSL" target="_blank" rel="noopener noreferrer">
+                    
+<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.2a9.8 9.8 0 0 0-3.1 19.1c.5.1.7-.2.7-.5v-1.8c-2.7.6-3.3-1.3-3.3-1.3-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.7.4-1.1.6-1.4-2.2-.2-4.5-1.1-4.5-4.9 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.3 9.3 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.8-2.3 4.7-4.5 4.9.4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A9.8 9.8 0 0 0 12 2.2z"></path></svg>
+
+                    <span>GitHub</span>
+                  </a>
+                </li>
+              
+            
+              
+              
+                <li>
+                  <a href="/atom.xml">
+                    
+<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"></path><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path></svg>
+
+                    <span>RSS</span>
+                  </a>
+                </li>
+              
+            
+          </ul>
+        </div>
+      
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2020–2026 浮屿 FUYU®</span>
+      <span class="footer-meta">Powered by Hexo · 浮屿 FUYU®</span>
+    </div>
+  </div>
+</footer>
+
+  <div class="search-layer" id="search-layer" role="dialog" aria-modal="true" aria-labelledby="search-label" hidden>
+  <div class="search-panel" role="document">
+    <div class="search-head">
+      <span class="eyebrow" id="search-label">SEARCH / 搜索</span>
+      <button type="button" class="icon-btn" data-search-close aria-label="关闭搜索">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="5" y1="5" x2="19" y2="19"></line><line x1="19" y1="5" x2="5" y2="19"></line></svg>
+      </button>
+    </div>
+    <label class="search-field">
+      <span class="visually-hidden">搜索关键词</span>
+      <input type="search" id="search-input" class="search-input" placeholder="输入关键词，按回车跳转" autocomplete="off" spellcheck="false" aria-describedby="search-hint" aria-controls="search-results">
+    </label>
+    <p class="search-hint" id="search-hint" data-search-status aria-live="polite">匹配文章标题与正文内容</p>
+    <ul class="search-results" id="search-results" role="listbox" aria-label="搜索结果"></ul>
+  </div>
+</div>
+
+</body>
+</html>
