@@ -3336,3 +3336,449 @@ p {
     padding: 20px;
   }
 }
+
+/* --------------------------------------------------------------------------
+   合集 / 连载
+   -------------------------------------------------------------------------- */
+
+.series-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  gap: 24px;
+}
+
+.series-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+
+.series-cover {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: rgba(24, 53, 45, .08);
+}
+
+.series-cover-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .5s ease;
+}
+
+.series-card:hover .series-cover-img {
+  transform: scale(1.04);
+}
+
+.series-cover-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(circle at 82% 18%, rgba(220, 242, 119, .22), transparent 58%),
+    linear-gradient(135deg, var(--deep) 0%, var(--deepest) 100%);
+}
+
+.series-cover-mark {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(255, 254, 248, .68);
+}
+
+.series-cover-count {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  background: rgba(16, 46, 39, .82);
+  color: var(--paper);
+  font-size: 11px;
+  letter-spacing: .06em;
+}
+
+.series-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 10px;
+  padding: 22px 24px 24px;
+}
+
+.series-name {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.series-name a:hover {
+  opacity: .65;
+}
+
+.series-desc {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.series-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px dashed rgba(24, 53, 45, .12);
+}
+
+.series-count {
+  font-size: 12px;
+  letter-spacing: .06em;
+  color: var(--muted);
+}
+
+.series-detail-header .page-desc {
+  margin-bottom: 22px;
+}
+
+.series-header-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  letter-spacing: .06em;
+  color: var(--muted);
+}
+
+.series-header-count {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.series-progress {
+  display: flex;
+  gap: 6px;
+  max-width: 420px;
+  margin-top: 18px;
+}
+
+.series-progress:empty {
+  display: none;
+}
+
+.series-progress-seg {
+  flex: 1 1 0;
+  min-width: 6px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--deep), var(--accent));
+}
+
+.series-chapters {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 40px;
+}
+
+.series-chapter {
+  overflow: hidden;
+  padding: 0;
+}
+
+.series-chapter-link {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 22px;
+  transition: background .25s ease;
+}
+
+.series-chapter-link:hover {
+  background: rgba(220, 242, 119, .2);
+}
+
+.series-chapter-num {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--muted);
+}
+
+.series-chapter-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.series-chapter-title {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.series-chapter-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.series-chapter-top {
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .1em;
+}
+
+.series-chapter-arrow {
+  justify-self: end;
+  color: var(--muted);
+  transition: transform .25s ease, color .25s ease;
+}
+
+.series-chapter-link:hover .series-chapter-arrow {
+  color: var(--ink);
+  transform: translateX(4px);
+}
+
+.series-back {
+  margin: 8px 0 72px;
+}
+
+/* 文章内的合集横幅与连载导航 */
+
+.series-banner {
+  position: relative;
+  margin: 0 0 34px;
+  padding: 20px 24px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-card);
+  background: var(--paper);
+}
+
+.series-banner-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px 14px;
+}
+
+.series-banner-head .eyebrow {
+  margin: 0;
+}
+
+.series-banner-title {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.series-banner-head:hover .series-banner-title {
+  border-bottom: 1px solid currentColor;
+}
+
+.series-banner-meta {
+  margin-left: auto;
+  font-size: 12px;
+  letter-spacing: .06em;
+  color: var(--muted);
+}
+
+.series-banner-progress {
+  height: 6px;
+  margin-top: 14px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: rgba(24, 53, 45, .1);
+}
+
+.series-banner-bar {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--deep), var(--accent));
+}
+
+.post-nav-item.is-series .eyebrow {
+  color: var(--ink);
+}
+
+/* --------------------------------------------------------------------------
+   Mermaid 图表
+   -------------------------------------------------------------------------- */
+
+.mermaid-block {
+  max-width: 100%;
+  margin: 0 0 1.6em;
+  padding: 18px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--paper);
+  -webkit-overflow-scrolling: touch;
+}
+
+.mermaid-block.is-rendered {
+  padding: 22px 18px;
+  text-align: center;
+}
+
+.mermaid-block svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.mermaid-block .mermaid-source,
+.mermaid-block pre.mermaid-source {
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.mermaid-block .mermaid-source code {
+  background: none;
+  color: inherit;
+}
+
+.mermaid-error {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-img);
+  background: rgba(220, 242, 119, .22);
+  font-size: 13px;
+  color: var(--ink);
+}
+
+/* --------------------------------------------------------------------------
+   Markdown 富文本补充：脚注 / 任务列表 / 上下标 / 表格内代码 / 图片说明
+   -------------------------------------------------------------------------- */
+
+.article-content .footnotes {
+  margin-top: 48px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.article-content .footnotes-sep {
+  display: none;
+}
+
+.article-content .footnotes-list {
+  padding-left: 1.4em;
+  list-style: decimal;
+}
+
+.article-content .footnotes-list li {
+  margin-bottom: .6em;
+}
+
+.article-content .footnote-ref a {
+  padding: 0 2px;
+  border-bottom: 0;
+  font-family: var(--font-mono);
+  font-size: .85em;
+  color: var(--ink);
+}
+
+.article-content .footnote-ref a:hover {
+  background: var(--accent);
+}
+
+.article-content .footnote-backref {
+  margin-left: 4px;
+  border-bottom: 0;
+  color: var(--muted);
+}
+
+.article-content ul.contains-task-list {
+  padding-left: 1.6em;
+}
+
+.article-content li.task-list-item {
+  list-style: none;
+}
+
+.article-content .task-list-item-checkbox {
+  width: 15px;
+  height: 15px;
+  margin: 0 10px 0 -1.4em;
+  accent-color: var(--deep);
+  vertical-align: -2px;
+}
+
+.article-content sub,
+.article-content sup {
+  font-size: .72em;
+  line-height: 0;
+}
+
+.article-content > table code {
+  padding: 1px 6px;
+  background: rgba(24, 53, 45, .06);
+  font-size: 12.5px;
+}
+
+.article-content figcaption,
+.article-content p > em:only-child {
+  display: block;
+  margin: -6px 0 1.6em;
+  font-size: 13px;
+  font-style: normal;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--muted);
+}
+
+@media (max-width: 880px) {
+  .series-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .series-banner {
+    padding: 18px 20px;
+  }
+
+  .series-banner-meta {
+    margin-left: 0;
+  }
+
+  .series-chapter-link {
+    grid-template-columns: 40px minmax(0, 1fr) 22px;
+    gap: 14px;
+    padding: 16px 18px;
+  }
+
+  .series-chapter-num {
+    font-size: 17px;
+  }
+
+  .series-back {
+    margin-bottom: 48px;
+  }
+}
+
+@media (max-width: 720px) {
+  .mermaid-block svg {
+    min-width: 440px;
+  }
+}
+

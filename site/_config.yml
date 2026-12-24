@@ -79,14 +79,30 @@ search:
   content: true
   format: html
 
-marked:
-  gfm: true
-  pedantic: false
-  breaks: false
-  smartypants: false
-  quotes: '“”‘’'
-  modifyAnchors: 0
-  autolink: true
-  silent: false
+markdown:
+  preset: 'default'
+  render:
+    html: true
+    xhtmlOut: false
+    breaks: false
+    linkify: true
+    typographer: false
+    quotes: '“”‘’'
+  anchors:
+    level: 1
+    collisionSuffix: ''
+    permalink: false
+    permalinkClass: 'header-anchor'
+    permalinkSide: 'right'
+    permalinkSymbol: '¶'
+    case: 0
+    separator: '-'
+  plugins:
+    - markdown-it-footnote
+    - markdown-it-task-lists
+    - markdown-it-mark
+    - markdown-it-sub
+    - markdown-it-sup
+    - markdown-it-emoji
 
 theme: fuyu

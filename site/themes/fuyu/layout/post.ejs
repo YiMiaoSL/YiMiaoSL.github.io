@@ -4,6 +4,15 @@ const postTags = page.tags ? page.tags.toArray() : [];
 const minutes = fuyu_minutes(page.content);
 const prevPost = page.prev;
 const nextPost = page.next;
+const seriesInfo = series_of_page(page);
+const seriesPercent = seriesInfo ? Math.round((seriesInfo.index / seriesInfo.total) * 100) : 0;
+// 连载导航优先显示同合集相邻篇，缺省时退回基于日期的相邻文章
+const prevLink = seriesInfo && seriesInfo.prev
+  ? { post: seriesInfo.prev, label: `PREV / 第 ${seriesInfo.index - 1} 篇`, isSeries: true }
+  : (prevPost && prevPost.path ? { post: prevPost, label: 'PREV / 上一篇', isSeries: false } : null);
+const nextLink = seriesInfo && seriesInfo.next
+  ? { post: seriesInfo.next, label: `NEXT / 第 ${seriesInfo.index + 1} 篇`, isSeries: true }
+  : (nextPost && nextPost.path ? { post: nextPost, label: 'NEXT / 下一篇', isSeries: false } : null);
 %>
 <article class="post">
   <header class="post-header">
@@ -28,6 +37,19 @@ const nextPost = page.next;
   <div class="shell">
     <div class="post-layout">
       <div class="post-main">
+        <% if (seriesInfo) { %>
+          <aside class="series-banner" aria-label="所属合集">
+            <a class="series-banner-head" href="<%= url_for(`series/${seriesInfo.series.id}/`) %>">
+              <span class="eyebrow">SERIES / 连载</span>
+              <span class="series-banner-title"><%= seriesInfo.series.title %></span>
+              <span class="series-banner-meta mono">第 <%= seriesInfo.index %> 篇 / 共 <%= seriesInfo.total %> 篇</span>
+            </a>
+            <div class="series-banner-progress" role="img" aria-label="连载进度 <%= seriesPercent %>%">
+              <span class="series-banner-bar" style="width: <%= seriesPercent %>%"></span>
+            </div>
+          </aside>
+        <% } %>
+
         <div class="post-content article-content" data-article>
           <%- page.content %>
         </div>
@@ -43,18 +65,18 @@ const nextPost = page.next;
           </div>
         <% } %>
 
-        <% if ((prevPost && prevPost.path) || (nextPost && nextPost.path)) { %>
-          <nav class="post-nav" aria-label="上一篇与下一篇">
-            <% if (prevPost && prevPost.path) { %>
-              <a class="post-nav-item" href="<%= url_for(prevPost.path) %>" rel="prev">
-                <span class="eyebrow">PREV / 上一篇</span>
-                <span class="post-nav-title"><%= prevPost.title %></span>
+        <% if (prevLink || nextLink) { %>
+          <nav class="post-nav<%= seriesInfo ? ' post-nav-series' : '' %>" aria-label="上一篇与下一篇">
+            <% if (prevLink) { %>
+              <a class="post-nav-item<%= prevLink.isSeries ? ' is-series' : '' %>" href="<%= url_for(prevLink.post.path) %>" rel="prev">
+                <span class="eyebrow"><%= prevLink.label %></span>
+                <span class="post-nav-title"><%= prevLink.post.title %></span>
               </a>
             <% } %>
-            <% if (nextPost && nextPost.path) { %>
-              <a class="post-nav-item is-next" href="<%= url_for(nextPost.path) %>" rel="next">
-                <span class="eyebrow">NEXT / 下一篇</span>
-                <span class="post-nav-title"><%= nextPost.title %></span>
+            <% if (nextLink) { %>
+              <a class="post-nav-item is-next<%= nextLink.isSeries ? ' is-series' : '' %>" href="<%= url_for(nextLink.post.path) %>" rel="next">
+                <span class="eyebrow"><%= nextLink.label %></span>
+                <span class="post-nav-title"><%= nextLink.post.title %></span>
               </a>
             <% } %>
           </nav>

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import matter from "gray-matter";
 import { articlePath, articlePermalink, isSafeArticleId, isSafeSlug, parseArticle, serializeArticle, uniqueArticleId, type ArticleInput } from "@/lib/content/article";
 
 const draft: ArticleInput = {
@@ -9,6 +10,8 @@ const draft: ArticleInput = {
   updated: "2026-12-11 10:20:30",
   tags: ["生活", "测试"],
   categories: ["随笔"],
+  series: "",
+  seriesOrder: "",
   cover: "/uploads/2026/12/cover.webp",
   top: true,
   description: "一篇用于测试的草稿",
@@ -54,5 +57,53 @@ describe("文章 front matter", () => {
     const parsed = parseArticle("legacy", generated);
     expect(parsed.date).toBe("2024-05-23 09:20:22");
     expect(parsed.permalink).toBe("2024/05/23/你好世界/");
+  });
+});
+
+describe("文章归属合集", () => {
+  it("series 与 seriesOrder 往返一致", () => {
+    const generated = serializeArticle({ ...draft, series: "airline-ticket", seriesOrder: "3" });
+    expect(matter(generated).data).toMatchObject({ series: "airline-ticket", series_order: 3 });
+    const article = parseArticle("post-20261211", generated);
+    expect(article.series).toBe("airline-ticket");
+    expect(article.seriesOrder).toBe("3");
+    expect(parseArticle("post-20261211", serializeArticle(article))).toEqual(article);
+  });
+
+  it("两者为空时不写入 series 键，旧文章 front matter 保持不变", () => {
+    const generated = serializeArticle(draft);
+    const data = matter(generated).data as Record<string, unknown>;
+    expect("series" in data).toBe(false);
+    expect("series_order" in data).toBe(false);
+    expect(parseArticle("legacy", generated).series).toBe("");
+    expect(parseArticle("legacy", generated).seriesOrder).toBe("");
+  });
+
+  it.each([["abc"], ["-1"], ["0"], ["1.5"], ["  "]])("非法连载序号 %s 归一为空", (value) => {
+    const generated = serializeArticle({ ...draft, series: "airline-ticket", seriesOrder: value });
+    const data = matter(generated).data as Record<string, unknown>;
+    expect("series_order" in data).toBe(false);
+    expect(parseArticle("bad-order", generated).seriesOrder).toBe("");
+  });
+
+  it("只填序号不填合集时不写 series 键", () => {
+    const generated = serializeArticle({ ...draft, seriesOrder: "2" });
+    const data = matter(generated).data as Record<string, unknown>;
+    expect("series" in data).toBe(false);
+    expect(parseArticle("order-only", generated).series).toBe("");
+  });
+
+  it("兼容旧文章的 series_order 数字写法", () => {
+    const article = parseArticle("legacy-series", "---\ntitle: Hello\nseries: airline-ticket\nseries_order: 2\n---\n正文");
+    expect(article.series).toBe("airline-ticket");
+    expect(article.seriesOrder).toBe("2");
+    expect(article.published).toBe(true);
+    expect(parseArticle("legacy-series", serializeArticle(article)).seriesOrder).toBe("2");
+  });
+
+  it("合集 ID 保存时去掉首尾空格", () => {
+    const article = parseArticle("trim", "---\ntitle: Hello\nseries: \"  airline-ticket  \"\nseries_order: 1\n---\n正文");
+    expect(article.series).toBe("airline-ticket");
+    expect(matter(serializeArticle(article)).data).toMatchObject({ series: "airline-ticket" });
   });
 });

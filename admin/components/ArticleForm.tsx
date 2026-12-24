@@ -6,7 +6,8 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { ArrowLeft, ExternalLink, Eye, LoaderCircle, Save } from "lucide-react";
 import { apiFetch } from "@/lib/client";
-import { articlePermalink, type Article, type ArticleInput } from "@/lib/content/article";
+import { articlePermalink, normalizeSeriesOrder, type Article, type ArticleInput } from "@/lib/content/article";
+import type { SeriesItem } from "@/lib/content/series";
 import { Empty, ErrorMessage, Loading, SuccessMessage } from "@/components/Feedback";
 import ImageUpload from "@/components/ImageUpload";
 import { env } from "@/lib/env";
@@ -18,7 +19,7 @@ function localNow() {
 }
 function inputDate(value: string) { return value ? value.slice(0, 16).replace(" ", "T") : ""; }
 function storedDate(value: string) { return value ? `${value.replace("T", " ").slice(0, 16)}:00` : ""; }
-function initialArticle(): ArticleInput { const now = localNow(); return { title: "", slug: "", date: now, updated: now, tags: [], categories: [], cover: "", top: false, description: "", published: false, content: "" }; }
+function initialArticle(): ArticleInput { const now = localNow(); return { title: "", slug: "", date: now, updated: now, tags: [], categories: [], series: "", seriesOrder: "", cover: "", top: false, description: "", published: false, content: "" }; }
 
 export default function ArticleForm({ id }: { id?: string }) {
   const [currentId, setCurrentId] = useState(id);
@@ -27,8 +28,16 @@ export default function ArticleForm({ id }: { id?: string }) {
   const [loading, setLoading] = useState(Boolean(id));
   const [saving, setSaving] = useState(false);
   const [mode, setMode] = useState<"write" | "preview">("write");
+  const [seriesList, setSeriesList] = useState<SeriesItem[]>([]);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+
+  const loadSeries = useCallback(async () => {
+    // 合集列表只是辅助选项，读取失败时降级为空列表，不影响文章编辑与保存。
+    try { const result = await apiFetch<{ series: SeriesItem[] }>("/api/series"); setSeriesList(result.series); }
+    catch { setSeriesList([]); }
+  }, []);
+  useEffect(() => { void loadSeries(); }, [loadSeries]);
 
   const load = useCallback(async () => {
     if (!id) return;
@@ -43,6 +52,8 @@ export default function ArticleForm({ id }: { id?: string }) {
   useEffect(() => { void load(); }, [load]);
 
   function update<K extends keyof ArticleInput>(key: K, value: ArticleInput[K]) { setArticle((current) => ({ ...current, [key]: value })); }
+  // 选择合集时补一个默认序号 1；取消合集时清空，避免残留 series_order。
+  function selectSeries(id: string) { setArticle((current) => ({ ...current, series: id, seriesOrder: id ? normalizeSeriesOrder(current.seriesOrder) || "1" : "" })); }
   function defaultSlug() {
     if (!article.slug && article.title) update("slug", article.title.trim().replace(/[/\\]/g, "-").replace(/\.\.+/g, ".").replace(/\s+/g, "-").slice(0, 160));
   }
@@ -61,6 +72,10 @@ export default function ArticleForm({ id }: { id?: string }) {
 
   if (loading) return <Loading label="正在加载文章内容…" />;
   if (id && error && !article.title) return <><ErrorMessage message={error} /><Empty title="无法打开文章" description="文章可能已被删除，或文件 ID 不符合安全规则。" action={<Link className="button button-secondary" href="/articles">返回文章列表</Link>} /></>;
+  // 文章已归属的合集可能已被删除，仍保留成一个选项，避免保存时丢字段。
+  const seriesOptions = article.series && !seriesList.some((item) => item.id === article.series)
+    ? [...seriesList, { id: article.series, title: `${article.series}（不在合集列表中）`, description: "", cover: "", order: 0 }]
+    : seriesList;
   return <form onSubmit={save}>
     <ErrorMessage message={error} /><SuccessMessage message={notice} />
     <div className="toolbar"><Link href="/articles" className="button button-ghost"><ArrowLeft size={17} />返回列表</Link><div className="button-row">{currentId && <a className="button button-secondary" target="_blank" rel="noreferrer" href={`${env.siteUrl}${articlePermalink(article)}`}><ExternalLink size={16} />文章预览</a>}<button className="button button-primary" disabled={saving} type="submit">{saving ? <LoaderCircle className="spin" size={17} /> : <Save size={17} />}{saving ? "正在保存" : "保存文章"}</button></div></div>
@@ -71,6 +86,8 @@ export default function ArticleForm({ id }: { id?: string }) {
           <div className="field field-full"><label htmlFor="slug">固定链接（slug）*</label><input id="slug" required value={article.slug} onChange={(event) => update("slug", event.target.value)} placeholder="支持中文，例如：我的第一篇博客" /><small className="field-hint">预览路径：{articlePermalink(article)}</small></div>
           <div className="field"><label htmlFor="date">发布日期</label><input id="date" type="datetime-local" value={inputDate(article.date)} onChange={(event) => update("date", storedDate(event.target.value))} /></div>
           <div className="field"><label htmlFor="categories">分类</label><input id="categories" value={article.categories.join(", ")} onChange={(event) => update("categories", event.target.value.split(/[,，]/).map((item) => item.trim()).filter(Boolean).slice(0, 20))} placeholder="技术, 生活" /></div>
+          <div className="field"><label htmlFor="series">所属合集</label><select id="series" value={article.series} onChange={(event) => selectSeries(event.target.value)}><option value="">不属于任何合集</option>{seriesOptions.map((item) => <option key={item.id} value={item.id}>{item.title}（{item.id}）</option>)}</select></div>
+          {article.series && <div className="field"><label htmlFor="seriesOrder">连载序号</label><input id="seriesOrder" type="number" min={1} max={999} value={article.seriesOrder} onChange={(event) => update("seriesOrder", event.target.value)} /><small className="field-hint">合集页按序号升序排列</small></div>}
           <div className="field field-full"><label htmlFor="tags">标签</label><input id="tags" value={article.tags.join(", ")} onChange={(event) => update("tags", event.target.value.split(/[,，]/).map((item) => item.trim()).filter(Boolean).slice(0, 30))} placeholder="Next.js, 随笔, 记录" /></div>
           <div className="field field-full"><label htmlFor="description">摘要</label><textarea id="description" maxLength={1000} value={article.description} onChange={(event) => update("description", event.target.value)} placeholder="用于文章列表和搜索结果的简短介绍" /></div>
         </div></section>

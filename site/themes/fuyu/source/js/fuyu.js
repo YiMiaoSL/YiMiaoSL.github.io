@@ -659,6 +659,7 @@
 
     Array.prototype.slice.call(article.querySelectorAll('figure.highlight, pre')).forEach(function (block) {
       if (block.closest('.code-card')) return;
+      if (block.closest('.mermaid-block')) return;
 
       var isFigure = block.tagName === 'FIGURE';
       var pre = isFigure ? block.querySelector('pre') : block;
@@ -717,6 +718,99 @@
     });
   }
 
+  /* ------------------------------------------------------------ Mermaid */
+  var mermaidPromise = null;
+
+  function loadMermaid() {
+    if (mermaidPromise) return mermaidPromise;
+    mermaidPromise = new Promise(function (resolve, reject) {
+      var script = document.createElement('script');
+      script.src = root + 'js/vendor/mermaid.min.js';
+      script.async = true;
+      script.onload = function () {
+        if (window.mermaid) resolve(window.mermaid);
+        else reject(new Error('mermaid missing'));
+      };
+      script.onerror = function () { reject(new Error('mermaid unavailable')); };
+      document.head.appendChild(script);
+    });
+    return mermaidPromise;
+  }
+
+  function initMermaid() {
+    var article = document.querySelector('[data-article]');
+    if (!article) return;
+    var nodes = article.querySelectorAll('pre > code.language-mermaid, pre.language-mermaid');
+    if (!nodes.length) return;
+
+    var items = [];
+    Array.prototype.slice.call(nodes).forEach(function (node) {
+      var pre = node.tagName === 'PRE' ? node : node.closest('pre');
+      if (!pre || pre.closest('.mermaid-block')) return;
+      var code = node.tagName === 'CODE' ? node : pre.querySelector('code');
+      var container = document.createElement('div');
+      container.className = 'mermaid-block';
+      container.style.width = '100%';
+      pre.parentNode.insertBefore(container, pre);
+      container.appendChild(pre);
+      pre.classList.add('mermaid-source');
+      items.push({ container: container, source: (code ? code.textContent : pre.textContent) || '' });
+    });
+    if (!items.length) return;
+
+    function fail(item) {
+      item.container.classList.add('is-failed');
+      if (item.container.querySelector('.mermaid-error')) return;
+      var note = document.createElement('p');
+      note.className = 'mermaid-error';
+      note.textContent = '图表渲染失败，已保留原始代码。';
+      item.container.appendChild(note);
+    }
+
+    loadMermaid().then(function (mermaid) {
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: 'strict',
+        theme: 'base',
+        themeVariables: {
+          primaryColor: '#173F33',
+          primaryTextColor: '#FFFEF8',
+          primaryBorderColor: '#173F33',
+          lineColor: '#6B7670',
+          fontFamily: 'Inter, PingFang SC, sans-serif'
+        }
+      });
+
+      items.forEach(function (item, index) {
+        var id = 'fuyu-mermaid-' + index + '-' + Date.now().toString(36);
+        var rendered;
+        try {
+          rendered = mermaid.render(id, item.source);
+        } catch (err) {
+          fail(item);
+          return;
+        }
+        Promise.resolve(rendered).then(function (result) {
+          item.container.innerHTML = result.svg;
+          item.container.classList.add('is-rendered');
+          var svg = item.container.querySelector('svg');
+          if (svg) {
+            svg.removeAttribute('height');
+            svg.style.maxWidth = '100%';
+            svg.setAttribute('role', 'img');
+          }
+          if (typeof result.bindFunctions === 'function') result.bindFunctions(item.container);
+        }).catch(function () {
+          var stale = document.getElementById('d' + id) || document.getElementById(id);
+          if (stale && stale.parentNode) stale.parentNode.removeChild(stale);
+          fail(item);
+        });
+      });
+    }).catch(function () {
+      items.forEach(fail);
+    });
+  }
+
   /* ------------------------------------------------------------ 入场动效 */
   function initReveal() {
     var items = document.querySelectorAll('.reveal');
@@ -739,6 +833,7 @@
     initHeader();
     initSearch();
     initToc();
+    initMermaid();
     initCodeBlocks();
     initLightbox();
     initMusic();

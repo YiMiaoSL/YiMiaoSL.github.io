@@ -1,0 +1,60 @@
+<%
+const seriesGroups = series_list();
+const totalPosts = seriesGroups.reduce((sum, group) => sum + group.count, 0);
+%>
+<header class="page-header">
+  <div class="shell">
+    <p class="eyebrow">COLLECTIONS / 合集</p>
+    <h1 class="page-title"><%= page.title || '合集' %></h1>
+    <p class="page-desc">
+      把同一主题下的长文串成一条线：共 <span class="mono"><%= seriesGroups.length %></span> 个合集，
+      <span class="mono"><%= totalPosts %></span> 篇文章，按顺序读完一段完整的记录。
+    </p>
+  </div>
+</header>
+
+<div class="shell">
+  <% if (page.content) { %>
+    <div class="page-content article-content"><%- page.content %></div>
+  <% } %>
+
+  <% if (seriesGroups.length) { %>
+    <div class="series-grid">
+      <% seriesGroups.forEach((group, i) => { %>
+        <%
+        const cover = fuyu_url(group.cover);
+        const href = url_for(`series/${group.id}/`);
+        const label = String(i + 1).padStart(2, '0');
+        %>
+        <article class="card series-card reveal">
+          <a class="series-cover" href="<%= href %>" tabindex="-1" aria-hidden="true">
+            <% if (cover) { %>
+              <img class="series-cover-img" src="<%= cover %>" alt="" loading="lazy" decoding="async">
+            <% } else { %>
+              <span class="series-cover-fallback">
+                <span class="series-cover-mark mono">SERIES <%= label %></span>
+              </span>
+            <% } %>
+            <span class="series-cover-count mono"><%= group.count %> 篇</span>
+          </a>
+          <div class="series-body">
+            <h2 class="series-name"><a href="<%= href %>"><%= group.title %></a></h2>
+            <% if (group.description) { %><p class="series-desc"><%= group.description %></p><% } %>
+            <div class="series-foot">
+              <span class="series-count mono"><%= group.count %> 篇连载</span>
+              <a class="series-more text-link" href="<%= href %>">查看连载</a>
+            </div>
+          </div>
+        </article>
+      <% }); %>
+    </div>
+  <% } else { %>
+    <div class="empty-state">
+      <p class="empty-title">还没有合集</p>
+      <p class="empty-desc">
+        在 <span class="mono">source/_data/series.yml</span> 里定义合集，并给文章加上
+        <span class="mono">series</span> / <span class="mono">series_order</span> 后，这里会自动出现。
+      </p>
+    </div>
+  <% } %>
+</div>

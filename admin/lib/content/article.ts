@@ -16,6 +16,18 @@ export function isSafeSlug(slug: string) {
   return slug.length > 0 && slug.length <= 160 && !/[/\\]/.test(slug) && !slug.includes("..") && !/[\u0000-\u001f\u007f]/.test(slug) && slug !== ".";
 }
 
+/**
+ * 连载序号：只接受 1~999 的正整数，其余（"abc"、"-1"、"0"）归一为空，不写入 front matter。
+ */
+export function normalizeSeriesOrder(value: unknown) {
+  const text = typeof value === "number" && Number.isFinite(value) ? String(value) : typeof value === "string" ? value.trim() : "";
+  return /^[1-9]\d{0,2}$/.test(text) ? text : "";
+}
+
+function optionalText(value: unknown) {
+  return typeof value === "string" ? value.trim() : typeof value === "number" ? String(value) : "";
+}
+
 export const articleInputSchema = z.object({
   title: z.string().trim().min(1, "请填写标题。").max(200),
   slug: z.string().trim().min(1, "请填写固定链接。").max(160).refine(isSafeSlug, "固定链接不能包含斜杠、连续两点或控制字符。"),
@@ -24,6 +36,8 @@ export const articleInputSchema = z.object({
   updated: z.string().trim().max(40),
   tags: z.array(z.string().trim().min(1).max(50)).max(30),
   categories: z.array(z.string().trim().min(1).max(50)).max(20),
+  series: z.preprocess(optionalText, z.string().max(60)),
+  seriesOrder: z.preprocess(normalizeSeriesOrder, z.string().max(3)),
   cover: z.string().trim().max(2000),
   top: z.boolean(),
   description: z.string().trim().max(1000),
@@ -93,6 +107,8 @@ export function parseArticle(id: string, raw: string, sha: string | null = null)
     updated: dateString(data.updated) || date,
     tags: stringList(data.tags),
     categories: stringList(data.categories),
+    series: optionalText(data.series).trim().slice(0, 60),
+    seriesOrder: normalizeSeriesOrder(data.series_order),
     cover: typeof data.cover === "string" ? data.cover : "",
     top: data.top === true,
     description: typeof data.description === "string" ? data.description : "",
@@ -106,7 +122,7 @@ export function serializeArticle(input: ArticleInput) {
   const date = normalizeDate(value.date);
   const updated = normalizeDate(value.updated) || date;
   const permalink = (value.permalink ?? "").replace(/^\/+/, "").trim() || permalinkField(date, value.slug);
-  const frontMatter = {
+  const frontMatter: Record<string, unknown> = {
     title: value.title,
     slug: value.slug,
     permalink,
@@ -119,6 +135,9 @@ export function serializeArticle(input: ArticleInput) {
     description: value.description,
     published: value.published,
   };
+  // 只有选择了合集才写入这两个键，避免改动旧文章的 front matter。
+  if (value.series) frontMatter.series = value.series;
+  if (value.seriesOrder) frontMatter.series_order = Number(value.seriesOrder);
   return matter.stringify(`\n${value.content.trim()}\n`, frontMatter).replace(/\n{3,}/g, "\n\n");
 }
 

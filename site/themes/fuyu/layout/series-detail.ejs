@@ -1,0 +1,54 @@
+<%
+const group = page.series || {};
+const chapters = Array.isArray(group.posts) ? group.posts : [];
+const total = chapters.length;
+const listUrl = url_for('series/');
+%>
+<header class="page-header series-detail-header">
+  <div class="shell">
+    <p class="eyebrow">COLLECTIONS / 合集</p>
+    <h1 class="page-title"><%= group.title || page.title %></h1>
+    <% if (group.description || page.description) { %>
+      <p class="page-desc"><%= group.description || page.description %></p>
+    <% } %>
+    <div class="series-header-meta">
+      <span class="series-header-count mono">共 <%= total %> 篇</span>
+      <span class="label-sep" aria-hidden="true">/</span>
+      <span class="mono"><%= total ? '按顺序阅读' : '待更新' %></span>
+    </div>
+    <div class="series-progress" style="--series-total: <%= total %>" aria-hidden="true">
+      <% for (let i = 0; i < total; i++) { %><span class="series-progress-seg"></span><% } %>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <% if (total) { %>
+    <ol class="series-chapters">
+      <% chapters.forEach((post, i) => { %>
+        <li class="series-chapter card reveal">
+          <a class="series-chapter-link" href="<%= url_for(post.path) %>">
+            <span class="series-chapter-num mono"><%= String(i + 1).padStart(2, '0') %></span>
+            <span class="series-chapter-body">
+              <span class="series-chapter-title"><%= post.title %></span>
+              <span class="series-chapter-meta">
+                <time class="mono" datetime="<%= post.date.toISOString() %>"><%= date(post.date, 'YYYY-MM-DD') %></time>
+                <% if (post.top) { %><span class="series-chapter-top">置顶</span><% } %>
+              </span>
+            </span>
+            <span class="series-chapter-arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
+      <% }); %>
+    </ol>
+  <% } else { %>
+    <div class="empty-state">
+      <p class="empty-title">这个合集还没有章节</p>
+      <p class="empty-desc">给文章加上 <span class="mono">series: <%= group.id %></span> 后，章节会出现在这里。</p>
+    </div>
+  <% } %>
+
+  <div class="series-back">
+    <a class="btn btn-ghost" href="<%= listUrl %>">← 返回合集列表</a>
+  </div>
+</div>

@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { ExternalLink, FileText, LayoutDashboard, LifeBuoy, LogOut, Menu, MessageSquare, Settings, Tags, X } from "lucide-react";
+import { ExternalLink, FileText, Layers, LayoutDashboard, LifeBuoy, LogOut, Menu, MessageSquare, Settings, Tags, X } from "lucide-react";
 import { apiFetch } from "@/lib/client";
 import { env } from "@/lib/env";
 
 const navigation = [
   { href: "/", label: "概览", icon: LayoutDashboard },
   { href: "/articles", label: "文章", icon: FileText },
+  { href: "/series", label: "合集", icon: Layers },
   { href: "/taxonomy", label: "分类标签", icon: Tags },
   { href: "/life", label: "生活内容", icon: LifeBuoy },
   { href: "/settings", label: "站点设置", icon: Settings },
@@ -19,6 +20,7 @@ const navigation = [
 const titles: Record<string, { title: string; subtitle: string }> = {
   "/": { title: "早上好，内容创作者", subtitle: "这里是你的博客指挥中心，继续记录值得留下的瞬间。" },
   "/articles": { title: "文章管理", subtitle: "创作、编辑并发布你的每一篇内容。" },
+  "/series": { title: "合集", subtitle: "管理专栏合集与连载顺序。" },
   "/taxonomy": { title: "分类标签", subtitle: "统一重命名和清理文章的分类与标签。" },
   "/life": { title: "生活内容", subtitle: "用结构化字段维护友链、动态、装备与生活收藏。" },
   "/settings": { title: "站点设置", subtitle: "管理站点资料、导航外观与 Giscus 评论。" },
