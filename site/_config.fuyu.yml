@@ -23,13 +23,15 @@ nav:
   - label: 首页
     path: /
   - label: 文章
-    path: /archives/
+    items:
+      - label: 归档
+        path: /archives/
+      - label: 分类
+        path: /categories/
+      - label: 标签
+        path: /tags/
   - label: 合集
     path: /series/
-  - label: 分类
-    path: /categories/
-  - label: 标签
-    path: /tags/
   - label: 工具
     path: /tools/
   - label: 友链
