@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>【网络】BF3 网卡到底是什么？一文讲清 NVIDIA BlueField-3 DPU 的定位、参数与运维要点 · 浮屿</title>
+<meta name="description" content="摘要：我们常听到的「BF3 网卡」，指的就是 NVIDIA BlueField-3。它不是一块普通网卡，而是一台 &#34;长在 PCIe 插槽上的小服务器&#34;。本文从定位、规格 、三种工作模式、典型场景到运维命令，一次讲透。">
+<meta name="author" content="YiMiaoSL">
+<meta name="theme-color" content="#173F33">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="/favicon.ico">
+<link rel="canonical" href="https://yimiaosl.github.io/2026/12/19/%E3%80%90%E7%BD%91%E7%BB%9C%E3%80%91BF3-%E7%BD%91%E5%8D%A1%E5%88%B0%E5%BA%95%E6%98%AF%E4%BB%80%E4%B9%88%EF%BC%9F%E4%B8%80%E6%96%87%E8%AE%B2%E6%B8%85-NVIDIA-BlueField-3-DPU-%E7%9A%84%E5%AE%9A%E4%BD%8D%E3%80%81%E5%8F%82%E6%95%B0%E4%B8%8E%E8%BF%90%E7%BB%B4%E8%A6%81%E7%82%B9/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="浮屿">
+<meta property="og:title" content="【网络】BF3 网卡到底是什么？一文讲清 NVIDIA BlueField-3 DPU 的定位、参数与运维要点 · 浮屿">
+<meta property="og:description" content="摘要：我们常听到的「BF3 网卡」，指的就是 NVIDIA BlueField-3。它不是一块普通网卡，而是一台 &#34;长在 PCIe 插槽上的小服务器&#34;。本文从定位、规格 、三种工作模式、典型场景到运维命令，一次讲透。">
+<meta property="og:url" content="https://yimiaosl.github.io/2026/12/19/%E3%80%90%E7%BD%91%E7%BB%9C%E3%80%91BF3-%E7%BD%91%E5%8D%A1%E5%88%B0%E5%BA%95%E6%98%AF%E4%BB%80%E4%B9%88%EF%BC%9F%E4%B8%80%E6%96%87%E8%AE%B2%E6%B8%85-NVIDIA-BlueField-3-DPU-%E7%9A%84%E5%AE%9A%E4%BD%8D%E3%80%81%E5%8F%82%E6%95%B0%E4%B8%8E%E8%BF%90%E7%BB%B4%E8%A6%81%E7%82%B9/">
+<meta property="og:image" content="https://yimiaosl.github.io/favicon.ico">
+<meta property="og:locale" content="zh-CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="【网络】BF3 网卡到底是什么？一文讲清 NVIDIA BlueField-3 DPU 的定位、参数与运维要点 · 浮屿">
+<meta name="twitter:description" content="摘要：我们常听到的「BF3 网卡」，指的就是 NVIDIA BlueField-3。它不是一块普通网卡，而是一台 &#34;长在 PCIe 插槽上的小服务器&#34;。本文从定位、规格 、三种工作模式、典型场景到运维命令，一次讲透。">
+<meta name="twitter:image" content="https://yimiaosl.github.io/favicon.ico">
+<link rel="stylesheet" href="/css/fuyu.css">
+<script src="/js/fuyu.js" defer></script>
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="浮屿" type="application/atom+xml">
+</head>
+<body class="fuyu-body" data-root="/">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  
+<header class="site-header">
+  <div class="shell header-shell">
+    <a class="brand" href="/">
+      <span class="brand-name">浮屿</span>
+      <span class="brand-en">FUYU<sup>®</sup></span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="主导航">
+      <ul class="nav-list">
+        
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">首页</a>
+            </li>
+          
+        
+          
+            <li class="nav-item has-sub">
+              <button type="button" class="nav-link nav-trigger" aria-expanded="false" aria-haspopup="true">
+                文章
+                <span class="nav-caret" aria-hidden="true"></span>
+              </button>
+              <ul class="nav-sub">
+                
+                  <li>
+                    <a class="nav-sub-link" href="/archives/">归档</a>
+                  </li>
+                
+                  <li>
+                    <a class="nav-sub-link" href="/categories/">分类</a>
+                  </li>
+                
+                  <li>
+                    <a class="nav-sub-link" href="/tags/">标签</a>
+                  </li>
+                
+              </ul>
+            </li>
+          
+        
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/series/">合集</a>
+            </li>
+          
+        
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tools/">工具</a>
+            </li>
+          
+        
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/link/">友链</a>
+            </li>
+          
+        
+          
+            <li class="nav-item has-sub">
+              <button type="button" class="nav-link nav-trigger" aria-expanded="false" aria-haspopup="true">
+                生活
+                <span class="nav-caret" aria-hidden="true"></span>
+              </button>
+              <ul class="nav-sub">
+                
+                  <li>
+                    <a class="nav-sub-link" href="/essay/">闲言碎语</a>
+                  </li>
+                
+                  <li>
+                    <a class="nav-sub-link" href="/album/">相册</a>
+                  </li>
+                
+                  <li>
+                    <a class="nav-sub-link" href="/music/">音乐</a>
+                  </li>
+                
+                  <li>
+                    <a class="nav-sub-link" href="/bangumis/">追番</a>
+                  </li>
+                
+                  <li>
+                    <a class="nav-sub-link" href="/equipment/">装备</a>
+                  </li>
+                
+                  <li>
+                    <a class="nav-sub-link" href="/comments/">留言板</a>
+                  </li>
+                
+              </ul>
+            </li>
+          
+        
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">关于</a>
+            </li>
+          
+        
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <button type="button" class="icon-btn" data-search-open aria-label="搜索文章" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
+      </button>
+      <button type="button" class="icon-btn nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="打开菜单">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="3" y1="7" x2="21" y2="7"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="17" x2="21" y2="17"></line></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-nav" id="mobile-nav" hidden>
+  <div class="mobile-nav-panel" role="dialog" aria-modal="true" aria-label="站点导航">
+    <div class="mobile-nav-head">
+      <span class="eyebrow">MENU / 导航</span>
+      <button type="button" class="icon-btn" data-nav-close aria-label="关闭菜单">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="5" y1="5" x2="19" y2="19"></line><line x1="19" y1="5" x2="5" y2="19"></line></svg>
+      </button>
+    </div>
+    <ul class="mobile-nav-list">
+      
+        
+          <li><a href="/">首页</a></li>
+        
+      
+        
+          <li class="mobile-nav-group">
+            <span class="mobile-nav-group-label">文章</span>
+            <ul>
+              
+                <li><a href="/archives/">归档</a></li>
+              
+                <li><a href="/categories/">分类</a></li>
+              
+                <li><a href="/tags/">标签</a></li>
+              
+            </ul>
+          </li>
+        
+      
+        
+          <li><a href="/series/">合集</a></li>
+        
+      
+        
+          <li><a href="/tools/">工具</a></li>
+        
+      
+        
+          <li><a href="/link/">友链</a></li>
+        
+      
+        
+          <li class="mobile-nav-group">
+            <span class="mobile-nav-group-label">生活</span>
+            <ul>
+              
+                <li><a href="/essay/">闲言碎语</a></li>
+              
+                <li><a href="/album/">相册</a></li>
+              
+                <li><a href="/music/">音乐</a></li>
+              
+                <li><a href="/bangumis/">追番</a></li>
+              
+                <li><a href="/equipment/">装备</a></li>
+              
+                <li><a href="/comments/">留言板</a></li>
+              
+            </ul>
+          </li>
+        
+      
+        
+          <li><a href="/about/">关于</a></li>
+        
+      
+    </ul>
+  </div>
+</div>
+
+  <main id="main" class="site-main">
+    
+<article class="post">
+  <header class="post-header">
+    <div class="shell">
+      <p class="post-labels">
+        
+          <a class="pill pill-accent" href="/categories/%E6%8A%80%E6%9C%AF/">技术</a>
+        
+          <a class="pill pill-accent" href="/categories/%E7%BD%91%E7%BB%9C/">网络</a>
+        
+          <a class="pill pill-accent" href="/categories/%E8%BF%90%E7%BB%B4/">运维</a>
+        
+        <time datetime="2026-12-19T08:11:33.000Z">2026-12-19</time>
+        <span class="label-sep" aria-hidden="true">/</span>
+        <span>13 分钟阅读</span>
+        
+          <span class="label-sep" aria-hidden="true">/</span>
+          <span>更新于 2026-12-19</span>
+        
+      </p>
+      <h1 class="post-heading">【网络】BF3 网卡到底是什么？一文讲清 NVIDIA BlueField-3 DPU 的定位、参数与运维要点</h1>
+      <p class="post-sub">摘要：我们常听到的「BF3 网卡」，指的就是 NVIDIA BlueField-3。它不是一块普通网卡，而是一台 &#34;长在 PCIe 插槽上的小服务器&#34;。本文从定位、规格
+、三种工作模式、典型场景到运维命令，一次讲透。</p>
+    </div>
+  </header>
+
+  <div class="shell">
+    <div class="post-layout">
+      <div class="post-main">
+        
+
+        <div class="post-content article-content" data-article>
+          
+<blockquote>
+<p>摘要：我们常听到的「BF3 网卡」，指的就是 NVIDIA BlueField-3。它不是一块普通网卡，而是一台 &quot;长在 PCIe 插槽上的小服务器&quot;。本文从定位、规格</p>
+<p>、三种工作模式、典型场景到运维命令，一次讲透。</p>
+</blockquote>
+<p><img src="https://img.shields.io/badge/NVIDIA-BlueField--3-76B900" alt="BF3"></p>
+<p><img src="https://img.shields.io/badge/400Gb%2Fs-NDR%20%2F%20400GbE-blue" alt="速率"></p>
+<p><img src="https://img.shields.io/badge/PCIe-Gen5.0%20x16-orange" alt="总线"></p>
+<hr>
+<h2 id="目录">目录</h2>
+<ul>
+<li>
+<p><a href="#%E4%B8%80%E5%85%88%E8%AF%B4%E7%BB%93%E8%AE%BAbf3-%E6%98%AF%E4%BB%80%E4%B9%88">一、先说结论：BF3 是什么</a></p>
+</li>
+<li>
+<p><a href="#%E4%BA%8C%E5%AE%83%E5%92%8C%E6%99%AE%E9%80%9A%E7%BD%91%E5%8D%A1%E5%B7%AE%E5%9C%A8%E5%93%AA">二、它和普通网卡差在哪</a></p>
+</li>
+<li>
+<p><a href="#%E4%B8%89%E6%A0%B8%E5%BF%83%E8%A7%84%E6%A0%BC%E5%8F%82%E6%95%B0">三、核心规格参数</a></p>
+</li>
+<li>
+<p><a href="#%E5%9B%9B%E5%90%8C%E4%B8%80%E4%B8%AA%E8%8A%AF%E7%89%87%E7%9A%84%E4%B8%89%E7%A7%8D%E8%BA%AB%E4%BB%BD">四、同一个芯片的三种身份</a></p>
+</li>
+<li>
+<p><a href="#%E4%BA%94%E5%85%B8%E5%9E%8B%E5%BA%94%E7%94%A8%E5%9C%BA%E6%99%AF">五、典型应用场景</a></p>
+</li>
+<li>
+<p><a href="#%E5%85%AD%E5%92%8C%E4%B8%8A%E4%B8%80%E4%BB%A3%E5%92%8C%E7%BA%AF%E7%BD%91%E5%8D%A1%E7%9A%84%E5%AF%B9%E6%AF%94">六、和上一代、和纯网卡的对比</a></p>
+</li>
+<li>
+<p><a href="#%E4%B8%83%E8%BF%90%E7%BB%B4%E5%AE%9E%E6%93%8D%E4%B8%8A%E7%BA%BF%E8%A6%81%E5%81%9A%E5%93%AA%E5%87%A0%E6%AD%A5">七、运维实操：上线要做哪几步</a></p>
+</li>
+<li>
+<p><a href="#%E5%85%AB%E5%87%A0%E4%B8%AA%E5%AE%B9%E6%98%93%E8%B8%A9%E7%9A%84%E5%9D%91">八、几个容易踩的坑</a></p>
+</li>
+<li>
+<p><a href="#%E4%B9%9D%E6%80%BB%E7%BB%93">九、总结</a></p>
+</li>
+<li>
+<p><a href="#%E5%8F%82%E8%80%83%E9%93%BE%E6%8E%A5">参考链接</a></p>
+</li>
+</ul>
+<hr>
+<h2 id="一、先说结论：BF3-是什么">一、先说结论：BF3 是什么</h2>
+<p><strong>BF3 = NVIDIA BlueField-3</strong>，第三代 DPU（Data Processing Unit，数据处理单元），官方也叫 &quot;数据中心基础设施处理器&quot;。它把 <strong>网络接口 + 一组 ARM CPU + 板载 DDR5 内存 + 一堆硬件加速引擎</strong> 集成在同一块 PCIe 卡上，通过 NVIDIA DOCA 软件框架做全编程。</p>
+<p>一句话理解：</p>
+<blockquote>
+<p>传统网卡只负责 &quot;把包收进来、把包发出去&quot;；BF3 除了收发包，还能自己跑操作系统、跑防火墙、跑存储网关，把原本压在主机 CPU 上的活儿接过去干。</p>
+</blockquote>
+<p>NVIDIA 官方对它的定义是：BlueField-3 DPU 是一颗云基础设施处理器，用于构建软件定义、硬件加速的数据中心，把网络、存储、安全与管理功能从主机上卸载、加速并隔离出来，从而实现基础设施与业务应用的解耦，构建零信任的数据中心。[&quot;<a target="_blank" rel="noopener" href="https://networking-docs.nvidia.com/bf3dpu/introduction.md">https://networking-docs.nvidia.com/bf3dpu/introduction.md</a>&quot;]</p>
+<p>需要提醒的一点：<strong>在机房语境里说 BF3，基本就是它</strong>；如果上下文是化工或材料，&quot;BF₃&quot; 是三氟化硼，两者毫无关系。</p>
+<hr>
+<h2 id="二、它和普通网卡差在哪">二、它和普通网卡差在哪</h2>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>普通网卡（NIC）</th>
+<th>BF3（DPU）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>核心部件</td>
+<td>网络控制器 + 少量固件</td>
+<td>网络控制器 + 16 核 ARM CPU + DDR5 + BMC</td>
+</tr>
+<tr>
+<td>能否独立运行</td>
+<td>不能，完全依赖主机</td>
+<td>能，卡上有独立 OS（DOCA / BFB 镜像）</td>
+</tr>
+<tr>
+<td>卸载能力</td>
+<td>校验和、TSO、SR-IOV 等基础卸载</td>
+<td>OVS/eSwitch 全卸载、IPsec/MACsec/TLS、存储协议、正则匹配</td>
+</tr>
+<tr>
+<td>故障域</td>
+<td>与主机绑定</td>
+<td>可做到主机不可信（零信任），管理面与业务面隔离</td>
+</tr>
+<tr>
+<td>运维方式</td>
+<td>装驱动即可</td>
+<td>装驱动 + 灌 BFB 镜像 + 切模式 + 管固件 + 带外 BMC</td>
+</tr>
+<tr>
+<td>功耗</td>
+<td>10~30W 级</td>
+<td>100W 级（需外接供电）</td>
+</tr>
+</tbody>
+</table>
+<p>最直观的差别是<strong>它自带一颗 CPU</strong>。所以你在系统里能看到两个 &quot;世界&quot;：主机侧看到一张 <code>mlx5_core</code> 网卡；卡内部还有一个独立的 Linux 系统，可以从 BMC 或 rshim 通道登进去。</p>
+<hr>
+<h2 id="三、核心规格参数">三、核心规格参数</h2>
+<p>以 B3220 / B3240 这两款主力 P 系列为例：[&quot;<a target="_blank" rel="noopener" href="https://networking-docs.nvidia.com/bf3dpu/">https://networking-docs.nvidia.com/bf3dpu/</a>&quot;]</p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>规格</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>计算</td>
+<td>16 个 ARM Cortex-A78 核心，220 亿晶体管</td>
+</tr>
+<tr>
+<td>网络接口</td>
+<td>双端口 QSFP112（铜缆 / 光模块均可）</td>
+</tr>
+<tr>
+<td>速率</td>
+<td>以太网最高 400GbE；InfiniBand NDR 400G 单口 / NDR200 200G 双口</td>
+</tr>
+<tr>
+<td>主机总线</td>
+<td>PCIe Gen 5.0 x16（向下兼容 4.0/3.0/2.0/1.1），支持 x16 扩展与 NTB 非透明桥</td>
+</tr>
+<tr>
+<td>板载内存</td>
+<td>32GB DDR5（E 系列存储型可达 48GB），带 ECC</td>
+</tr>
+<tr>
+<td>存储</td>
+<td>40GB pSLC eMMC + 128GB SSD（部分型号）</td>
+</tr>
+<tr>
+<td>带外管理</td>
+<td>集成 BMC，可独立带外登录</td>
+</tr>
+<tr>
+<td>安全</td>
+<td>安全启动（PKA 信任根）、安全固件更新、Flash 加密、MACsec/IPsec/TLS、AES-GCM 128/256、AES-XTS 256/512、有状态防火墙连接跟踪</td>
+</tr>
+<tr>
+<td>供电 / 形态</td>
+<td>FHHL 单槽或双槽，需外接供电，冷通道机型有专门 SKU</td>
+</tr>
+</tbody>
+</table>
+<p>相比第二代，BlueField-3 的网络带宽翻倍、计算能力提升 4 倍、内存带宽提升近 5 倍，官方给出的整体工作负载运行速度提升最高可达 8 倍。[&quot;<a target="_blank" rel="noopener" href="https://developer.nvidia.cn/blog/power-the-next-wave-of-applications-with-nvidia-bluefield-3-dpus/">https://developer.nvidia.cn/blog/power-the-next-wave-of-applications-with-nvidia-bluefield-3-dpus/</a>&quot;]</p>
+<p>一个容易被忽略的细节：<strong>最多支持 4 个 MAC，端口形态可拆</strong>—— 可以是 1 个 400G 口（4 通道 PAM4 112G），也可以拆成 4 个 25G/50G/100G 口。这对边缘和存储节点很实用。</p>
+<hr>
+<h2 id="四、同一个芯片的三种身份">四、同一个芯片的三种身份</h2>
+<p>这是新手最容易搞混的地方：BF3 有三个 &quot;人格&quot;，靠固件配置切换，硬件是同一颗。</p>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>ARM 核状态</th>
+<th>行为</th>
+<th>典型用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>DPU 模式</strong></td>
+<td>启用</td>
+<td>卡上 ARM 系统接管 NIC 资源与数据面，可跑 DOCA 服务</td>
+<td>云基础设施卸载、零信任、存储网关</td>
+</tr>
+<tr>
+<td><strong>NIC 模式</strong></td>
+<td>关闭</td>
+<td>退化为一块 ConnectX 网卡，主机完全掌控</td>
+<td>追求极致性能、省电、低主机内存占用</td>
+</tr>
+<tr>
+<td><strong>零信任模式</strong></td>
+<td>启用</td>
+<td>ARM 核跑服务，同时对宿主做隔离限制</td>
+<td>多租户、裸金属云</td>
+</tr>
+</tbody>
+</table>
+<p>官方说明：SuperNIC 的 SKU 出厂默认是 NIC 模式，DPU 的 SKU 出厂默认是 DPU 模式，三种模式之间可以互相切换。[&quot;<a target="_blank" rel="noopener" href="https://docs.nvidia.com/networking/display/bluefieldbsp4131/initial-configuration.pdf">https://docs.nvidia.com/networking/display/bluefieldbsp4131/initial-configuration.pdf</a>&quot;]</p>
+<p>至于 <strong>DPU 和 SuperNIC 的分野</strong>：SuperNIC 是为超大规模 AI 训练专门做的品类，核心卖点是 GPU 服务器之间 400Gb/s 的 RoCE 互联、确定性性能和租户间性能隔离；DPU 则更偏 &quot;基础设施处理器&quot;，强调卸载与隔离。[&quot;<a target="_blank" rel="noopener" href="https://networking-docs.nvidia.com/bf3dpu/introduction.md">https://networking-docs.nvidia.com/bf3dpu/introduction.md</a>&quot;]</p>
+<blockquote>
+<p>记忆口诀：</p>
+<p><strong>DPU 管 &quot;基础设施&quot;，SuperNIC 管 &quot;AI 参数面&quot;，NIC 模式就是 &quot;当普通网卡用&quot;。</strong></p>
+</blockquote>
+<hr>
+<h2 id="五、典型应用场景">五、典型应用场景</h2>
+<h3 id="5-1-AI-GPU-集群的参数面网络">5.1 AI / GPU 集群的参数面网络</h3>
+<p>这是当下 BF3 出现频率最高的地方。GPU 服务器之间跑 RoCEv2，用 BF3 做前端网卡，配合 PFC/ECN 做无损以太网。相比普通网卡，它在集合通信上的卸载能力能显著降低 GPU 等待时间。</p>
+<h3 id="5-2-云与虚拟化卸载">5.2 云与虚拟化卸载</h3>
+<p>把 OVS 数据面整体下沉到卡上，宿主机 CPU 核可以全部卖给租户；eSwitch 做硬件转发，vSwitch 只剩控制面。裸金属云场景下还能用零信任模式让租户 &quot;看不见&quot; 宿主机。</p>
+<h3 id="5-3-存储">5.3 存储</h3>
+<ul>
+<li>
+<p>NVMe-oF 前端：initiator 侧协议栈卸载；</p>
+</li>
+<li>
+<p>存储节点：E 系列（如 B3220SH，48GB DDR5）本身就是 &quot;存储控制器&quot; 定位，可做 NVMe 加速和本地盘管理。[&quot;<a target="_blank" rel="noopener" href="https://docs.nvidia.com/networking/display/bf3dpucontroller/introduction">https://docs.nvidia.com/networking/display/bf3dpucontroller/introduction</a>&quot;]</p>
+</li>
+</ul>
+<h3 id="5-4-安全下沉">5.4 安全下沉</h3>
+<p>防火墙、加密、正则内容匹配放到卡上做，主机侧即使被攻破也绕不过卡上的策略 —— 这就是 &quot;零信任数据中心&quot; 的物理基础。</p>
+<hr>
+<h2 id="六、和上一代、和纯网卡的对比">六、和上一代、和纯网卡的对比</h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>BlueField-2</th>
+<th><strong>BlueField-3</strong></th>
+<th>ConnectX-7</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ARM 核</td>
+<td>8×A72</td>
+<td><strong>16×A78</strong></td>
+<td>无</td>
+</tr>
+<tr>
+<td>最大速率</td>
+<td>200Gb/s</td>
+<td><strong>400Gb/s</strong></td>
+<td>400Gb/s</td>
+</tr>
+<tr>
+<td>主机总线</td>
+<td>PCIe Gen4 x16</td>
+<td><strong>PCIe Gen5 x16</strong></td>
+<td>PCIe Gen5 x16</td>
+</tr>
+<tr>
+<td>板载内存</td>
+<td>16GB DDR4</td>
+<td><strong>32GB DDR5</strong></td>
+<td>无</td>
+</tr>
+<tr>
+<td>编程框架</td>
+<td>DOCA</td>
+<td><strong>DOCA</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td>定位</td>
+<td>第一代成熟 DPU</td>
+<td>主力 DPU / SuperNIC</td>
+<td>纯高性能网卡</td>
+</tr>
+</tbody>
+</table>
+<p>选型思路很简单：</p>
+<ul>
+<li>
+<p>只要<strong>带宽和低延迟</strong>，不需要卡上跑业务 → ConnectX-7 更便宜、更省心；</p>
+</li>
+<li>
+<p>需要<strong>卸载基础设施、做隔离、卡上跑服务</strong> → BF3；</p>
+</li>
+<li>
+<p>存量 BF2 集群要升级 → 注意 PCIe Gen4→Gen5、驱动与固件基线、OS 版本都要一起动，不是换卡就能跑。</p>
+</li>
+</ul>
+<hr>
+<h2 id="七、运维实操：上线要做哪几步">七、运维实操：上线要做哪几步</h2>
+<blockquote>
+<p>以下命令为通用参考，不同 OS / DOCA 版本存在差异，</p>
+<p><strong>执行前务必对照对应版本的官方文档</strong></p>
+<p>。</p>
+</blockquote>
+<h3 id="7-1-确认卡在不在、识别对不对">7.1 确认卡在不在、识别对不对</h3>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line"># 查看 Mellanox 设备</span><br><span class="line">mst start</span><br><span class="line">mst status -v</span><br><span class="line"></span><br><span class="line"># 确认 PCIe 链路速率与宽度（应为 32GT/s x16）</span><br><span class="line">lspci -vv -s $(lspci | grep -i mellanox | awk &#x27;&#123;print $1&#125;&#x27;) | grep -E &quot;LnkCap|LnkSta&quot;</span><br><span class="line"></span><br><span class="line"># 看驱动与固件</span><br><span class="line">ethtool -i ens1f0np0</span><br></pre></td></tr></table></figure>
+<p><code>ethtool -i</code> 输出里 <code>driver: mlx5_core</code>、<code>firmware-version: 32.xx.xxxx</code> 是正常形态；BF3 的 PCI device id 通常对应 <code>mt41692</code> 前缀的设备节点。</p>
+<h3 id="7-2-查固件、对-PSID">7.2 查固件、对 PSID</h3>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">flint -d /dev/mst/mt41692_pciconf0 q</span><br><span class="line">mlxfwmanager --query</span><br></pre></td></tr></table></figure>
+<p><strong>PSID 必须和型号严格对应</strong>，例如 <code>MT_0000000884</code> 对应 B3220，<code>MT_0000000883</code> 对应 B3240。[&quot;<a target="_blank" rel="noopener" href="https://docs.nvidia.com/networking/display/nvidia-bluefield-3-dpu-nic-firmware-release-notes-v32-43-1014.1014.pdf">https://docs.nvidia.com/networking/display/nvidia-bluefield-3-dpu-nic-firmware-release-notes-v32-43-1014.1014.pdf</a>&quot;] 刷错 PSID 的卡基本等于报废，务必先备份、先核对。</p>
+<h3 id="7-3-切换工作模式">7.3 切换工作模式</h3>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line"># 查看当前配置</span><br><span class="line">mlxconfig -d /dev/mst/mt41692_pciconf0 q | grep -i INTERNAL_CPU_MODEL</span><br><span class="line"></span><br><span class="line"># 切到 DPU 模式（ARM 启用）</span><br><span class="line">mlxconfig -d /dev/mst/mt41692_pciconf0 set INTERNAL_CPU_MODEL=1</span><br><span class="line"></span><br><span class="line"># 切回 NIC 模式（ARM 关闭）</span><br><span class="line">mlxconfig -d /dev/mst/mt41692_pciconf0 set INTERNAL_CPU_MODEL=0</span><br><span class="line"></span><br><span class="line"># 改动需重启主机或做 PCI 复位后生效</span><br><span class="line">reboot</span><br></pre></td></tr></table></figure>
+<h3 id="7-4-灌-BFB-镜像（DPU-模式的必做项）">7.4 灌 BFB 镜像（DPU 模式的必做项）</h3>
+<p>BFB 就是 &quot;卡上那颗 ARM 的系统安装包&quot;。</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line"># 在主机侧通过 rshim 通道安装</span><br><span class="line">bfb-install --bfb /path/to/bf-bundle-xxx.bfb --rshim rshim0 --config /path/to/install.json</span><br></pre></td></tr></table></figure>
+<p>安装完成后，可以从主机 <code>ssh ubuntu@&lt;rshim 分配的 tmfifo IP，如 192.168.100.2&gt;</code> 进入卡内系统，或用 BMC 带外登录。</p>
+<h3 id="7-5-RoCE-与无损配置要点">7.5 RoCE 与无损配置要点</h3>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line"># 查看 GID 表（RoCEv2 一般是 GID index 3 或 5，视配置而定）</span><br><span class="line">show_gids</span><br><span class="line"></span><br><span class="line"># 网卡侧 PFC / ECN 由交换机与主机协同配置，注意 DCQCN 参数一致性</span><br><span class="line">cma_roce_mode -d mlx5_0 -p 1 -m 2</span><br></pre></td></tr></table></figure>
+<p>实际调优中，<strong>BF3 上的 RoCE 无损链路必须端到端对齐</strong>：交换机 PFC 优先级、DSCP、MTU、ECN 门限，任何一处不一致都会出现 &quot;跑得动但偶发丢包重传&quot; 的怪现象。</p>
+<hr>
+<h2 id="八、几个容易踩的坑">八、几个容易踩的坑</h2>
+<ol>
+<li>
+<p><strong>把 BF3 当普通网卡买回来直接插上就用。</strong> SuperNIC SKU 出厂是 NIC 模式，能用；DPU SKU 出厂是 DPU 模式，不灌 BFB 就 &quot;半残&quot;，主机侧可能连链路都起不来。</p>
+</li>
+<li>
+<p><strong>PCIe 插在 Gen4 槽上。</strong> 会协商成 Gen4，400G 跑不满，性能腰斩还查不出原因。</p>
+</li>
+<li>
+<p><strong>散热与供电忽略。</strong> FHHL 双槽、需外接供电，部分 SKU 仅限冷通道机箱，塞进老机箱会降频甚至掉卡。</p>
+</li>
+<li>
+<p><strong>固件版本与主机驱动不匹配。</strong> DOCA、OFED、固件、OS 内核四者要成套，跨版本升级前先看 release notes 的兼容矩阵。</p>
+</li>
+<li>
+<p><strong>误以为 &quot;卡上系统挂了不影响业务&quot;。</strong> DPU 模式下卡的 ARM 系统承载数据面服务，它挂了主机网络就断 —— 监控必须覆盖卡内系统，不能只看主机。</p>
+</li>
+<li>
+<p><strong>PSID 混乱导致固件刷错。</strong> 批量机器尤其要建台账，按 PSID 分组管理。</p>
+</li>
+</ol>
+<hr>
+<h2 id="九、总结">九、总结</h2>
+<ul>
+<li>
+<p><strong>BF3 = NVIDIA BlueField-3</strong>，第三代 DPU，本质是 &quot;网卡 + ARM 服务器&quot; 的合体；</p>
+</li>
+<li>
+<p>关键规格：16 核 A78、400Gb/s（400GbE 或 NDR IB）、PCIe Gen5 x16、32GB DDR5、集成 BMC、全套加解密卸载；</p>
+</li>
+<li>
+<p>三种模式：<strong>DPU（干活）/ NIC（当网卡）/ 零信任（隔离）</strong>，靠 <code>mlxconfig</code> 切换；</p>
+</li>
+<li>
+<p>主力用途：AI 集群 RoCE 互联、云网络卸载、NVMe-oF 存储、安全下沉；</p>
+</li>
+<li>
+<p>运维比普通网卡多三件事：<strong>灌 BFB、管固件 PSID、监控卡内系统</strong>。</p>
+</li>
+</ul>
+<p>如果你的集群正在上 AI 训练或者做裸金属云，BF3 基本是绕不开的一环；但如果只是普通业务服务器要个 25G/100G 口，买它属于 &quot;高射炮打蚊子&quot;，ConnectX 系列更合适。</p>
+<hr>
+<h2 id="参考链接">参考链接</h2>
+<ul>
+<li>
+<p><a target="_blank" rel="noopener" href="https://networking-docs.nvidia.com/bf3dpu/introduction.md">NVIDIA BlueField-3 Networking Platform 官方文档（Introduction）</a></p>
+</li>
+<li>
+<p><a target="_blank" rel="noopener" href="https://networking-docs.nvidia.com/bf3dpu/">BlueField-3 Networking Platform User Guide</a></p>
+</li>
+<li>
+<p><a target="_blank" rel="noopener" href="https://developer.nvidia.cn/blog/power-the-next-wave-of-applications-with-nvidia-bluefield-3-dpus/">BlueField-3 DPU 产品简介（中文）</a></p>
+</li>
+<li>
+<p><a target="_blank" rel="noopener" href="https://docs.nvidia.com/networking/display/bf3dpucontroller/introduction">BlueField-3 DPU Controller Introduction</a></p>
+</li>
+<li>
+<p><a target="_blank" rel="noopener" href="https://docs.nvidia.com/networking/display/bluefieldbsp4131/initial-configuration.pdf">Modes of Operation（NIC / DPU / 零信任）</a></p>
+</li>
+<li>
+<p><a target="_blank" rel="noopener" href="https://docs.nvidia.com/networking/display/nvidia-bluefield-3-dpu-nic-firmware-release-notes-v32-43-1014.1014.pdf">BlueField-3 DPU NIC Firmware Release Notes</a></p>
+</li>
+<li>
+<p><a target="_blank" rel="noopener" href="https://www.nvidia.cn/content/dam/en-zz/Solutions/networking/data-processing-unit/datasheets/NVIDIA-BLUEFIELD-3-DPU%E5%8F%AF%E7%BC%96%E7%A8%8B%E7%89%87%E4%B8%8A%E6%95%B0%E6%8D%AE%E4%B8%AD%E5%BF%83%E5%9F%BA%E7%A1%80%E8%AE%BE%E6%96%BD.pdf">BlueField-3 DPU 数据手册（PDF）</a></p>
+</li>
+</ul>
+<hr>
+<p><em>版权声明：本文为博主原创 / 整理文章，遵循 CC 4.0 BY-SA 版权协议，转载请注明出处。</em></p>
+
+        </div>
+
+        
+          <div class="post-tags">
+            <span class="eyebrow">TAGS / 标签</span>
+            <ul>
+              
+                <li><a class="pill" href="/tags/%E6%8A%80%E6%9C%AF/">#技术</a></li>
+              
+                <li><a class="pill" href="/tags/%E7%BD%91%E7%BB%9C/">#网络</a></li>
+              
+                <li><a class="pill" href="/tags/%E8%BF%90%E7%BB%B4/">#运维</a></li>
+              
+            </ul>
+          </div>
+        
+
+        
+          <nav class="post-nav" aria-label="上一篇与下一篇">
+            
+            
+              <a class="post-nav-item is-next" href="/2026/12/16/%E6%88%91%E6%8A%8A-B-%E7%AB%99%E7%9A%84%E3%80%8C%E8%A7%82%E7%9C%8B%E5%8E%86%E5%8F%B2-+-%E6%94%B6%E8%97%8F%E3%80%8D%E5%81%9A%E6%88%90%E4%BA%86%E4%B8%80%E4%B8%AA%E7%BA%AF%E5%89%8D%E7%AB%AF%E6%95%B0%E6%8D%AE%E7%9C%8B%E6%9D%BF/" rel="next">
+                <span class="eyebrow">NEXT / 下一篇</span>
+                <span class="post-nav-title">我把 B 站的「观看历史 + 收藏」做成了一个纯前端数据看板</span>
+              </a>
+            
+          </nav>
+        
+
+        
+
+<section class="comments-block" id="comments">
+  <div class="section-head">
+    <span class="eyebrow">COMMENTS / 评论</span>
+    <h2 class="section-title">留下你的想法</h2>
+    <p class="section-desc">评论区基于 GitHub Discussions，需要登录 GitHub 账号后发言。</p>
+  </div>
+  <div class="giscus"
+    data-giscus
+    data-repo="YiMiaoSL/YiMiaoSL.github.io"
+    data-repo-id="R_kgDOL_ZHZQ"
+    data-category-id="DIC_kwDOL_ZHZc4DNQ7H"
+    data-mapping="pathname"
+    data-category="Announcements"
+    data-lang="zh-CN"
+    data-input-position="bottom"
+    data-reactions-enabled="1"
+    data-theme-light="light"
+    data-theme-dark="dark">
+  </div>
+  <noscript><p class="empty-note">启用 JavaScript 后可加载评论区。</p></noscript>
+</section>
+
+
+      </div>
+
+      <aside class="toc" aria-label="文章目录" data-toc>
+        <div class="toc-card">
+          <p class="toc-title">
+            <span>目录</span>
+            <span class="toc-count" data-toc-count></span>
+          </p>
+          <button type="button" class="toc-toggle" data-toc-toggle aria-expanded="false" aria-controls="toc-nav">
+            <span>目录</span>
+            <span class="toc-count" data-toc-count></span>
+            <span class="toc-chevron" aria-hidden="true">⌄</span>
+          </button>
+          <nav class="toc-nav" id="toc-nav" data-toc-nav></nav>
+        </div>
+        <a class="toc-top" href="#top" data-toc-top>回到顶部 ↑</a>
+      </aside>
+    </div>
+  </div>
+</article>
+
+  </main>
+  
+<footer class="site-footer">
+  <div class="shell footer-shell">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <p class="footer-mark">浮屿 FUYU®</p>
+        <p class="footer-note">浮屿是一座小岛，收留写不完的想法。</p>
+        
+      </div>
+
+      
+        <nav class="footer-nav" aria-label="页脚导航">
+          <span class="eyebrow footer-eyebrow">EXPLORE / 探索</span>
+          <ul>
+            
+              
+                <li><a href="/archives/">归档</a></li>
+              
+            
+              
+                <li><a href="/categories/">分类</a></li>
+              
+            
+              
+                <li><a href="/tags/">标签</a></li>
+              
+            
+              
+                <li><a href="/about/">关于</a></li>
+              
+            
+          </ul>
+        </nav>
+      
+
+      
+        <div class="footer-social">
+          <span class="eyebrow footer-eyebrow">ELSEWHERE / 关注</span>
+          <ul>
+            
+              
+              
+                <li>
+                  <a href="https://github.com/YiMiaoSL" target="_blank" rel="noopener noreferrer">
+                    
+<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.2a9.8 9.8 0 0 0-3.1 19.1c.5.1.7-.2.7-.5v-1.8c-2.7.6-3.3-1.3-3.3-1.3-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.7.4-1.1.6-1.4-2.2-.2-4.5-1.1-4.5-4.9 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.3 9.3 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.8-2.3 4.7-4.5 4.9.4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A9.8 9.8 0 0 0 12 2.2z"></path></svg>
+
+                    <span>GitHub</span>
+                  </a>
+                </li>
+              
+            
+              
+              
+                <li>
+                  <a href="/atom.xml">
+                    
+<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"></path><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path></svg>
+
+                    <span>RSS</span>
+                  </a>
+                </li>
+              
+            
+          </ul>
+        </div>
+      
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2020–2026 浮屿 FUYU®</span>
+      <span class="footer-meta">Powered by Hexo · 浮屿 FUYU®</span>
+    </div>
+  </div>
+</footer>
+
+  <div class="search-layer" id="search-layer" role="dialog" aria-modal="true" aria-labelledby="search-label" hidden>
+  <div class="search-panel" role="document">
+    <div class="search-head">
+      <span class="eyebrow" id="search-label">SEARCH / 搜索</span>
+      <button type="button" class="icon-btn" data-search-close aria-label="关闭搜索">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="5" y1="5" x2="19" y2="19"></line><line x1="19" y1="5" x2="5" y2="19"></line></svg>
+      </button>
+    </div>
+    <label class="search-field">
+      <span class="visually-hidden">搜索关键词</span>
+      <input type="search" id="search-input" class="search-input" placeholder="输入关键词，按回车跳转" autocomplete="off" spellcheck="false" aria-describedby="search-hint" aria-controls="search-results">
+    </label>
+    <p class="search-hint" id="search-hint" data-search-status aria-live="polite">匹配文章标题与正文内容</p>
+    <ul class="search-results" id="search-results" role="listbox" aria-label="搜索结果"></ul>
+  </div>
+</div>
+
+</body>
+</html>
