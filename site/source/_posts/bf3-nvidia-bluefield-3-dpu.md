@@ -9,7 +9,9 @@ tags:
   - 网络
   - 运维
 categories:
-  - 技术、网络、运维
+  - [技术]
+  - [网络]
+  - [运维]
 cover: ''
 top: false
 description: >-

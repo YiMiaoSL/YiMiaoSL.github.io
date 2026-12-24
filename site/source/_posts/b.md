@@ -8,7 +8,9 @@ tags:
   - 记录
   - 技术
 categories:
-  - 技术、开发、灵感记录
+  - [技术]
+  - [开发]
+  - [灵感记录]
 cover: /uploads/2026/12/123-eed4906ac57a3d94.png
 top: false
 description: >-
