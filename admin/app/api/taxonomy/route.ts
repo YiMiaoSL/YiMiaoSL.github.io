@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { jsonError, requireSession } from "@/lib/api";
 import { ARTICLE_DIRECTORY } from "@/lib/content/article";
-import { collectTaxonomy, parsePostSource, type TaxonomyPost } from "@/lib/content/taxonomy";
+import { buildTaxonomyView, parsePostSource, readTaxonomyFile, type TaxonomyPost } from "@/lib/content/taxonomy";
 import { GitHubClient } from "@/lib/github/client";
 
 const MAX_CONCURRENCY = 4;
@@ -26,6 +26,7 @@ export async function GET() {
   if (auth.response) return auth.response;
   try {
     const client = new GitHubClient(auth.session.token);
+    const { registry } = await readTaxonomyFile(client);
     const names = (await client.listFiles(ARTICLE_DIRECTORY)).filter((name) => name.toLowerCase().endsWith(".md"));
     const posts = await mapLimited<string, TaxonomyPost | null>(names, MAX_CONCURRENCY, async (name) => {
       const id = name.replace(/\.md$/i, "");
@@ -39,7 +40,8 @@ export async function GET() {
         return null;
       }
     });
-    return NextResponse.json(collectTaxonomy(posts.filter((post): post is TaxonomyPost => post !== null)));
+    const view = buildTaxonomyView(posts.filter((post): post is TaxonomyPost => post !== null), registry);
+    return NextResponse.json({ ...view, registry });
   } catch (error) {
     return jsonError(error, "分类与标签加载失败。");
   }

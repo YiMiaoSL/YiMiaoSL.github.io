@@ -150,6 +150,15 @@ h1, h2, h3, p { margin-top: 0; }
 .checkbox-field label { cursor: pointer; }
 .checkbox-field strong { display: block; font-size: 12px; }
 .checkbox-field small { color: var(--muted); font-size: 11px; }
+.chip-group { display: flex; flex-direction: column; gap: 9px; }
+.chip-list { display: flex; flex-wrap: wrap; gap: 7px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border: 1px solid var(--border); border-radius: 20px; color: #616b80; background: #fbfcff; font-size: 12px; transition: .16s; }
+.chip:hover { color: var(--primary); border-color: #c8c3f4; background: #fbfaff; }
+.chip[aria-pressed="true"] { color: var(--primary); border-color: #c8c3f4; background: var(--primary-soft); font-weight: 600; }
+.chip-empty { margin: 0; padding: 9px 12px; border: 1px dashed var(--border); border-radius: 9px; color: var(--muted); background: #fbfcff; font-size: 12px; }
+.chip-create { display: flex; gap: 8px; }
+.chip-create input { flex: 1; min-width: 0; }
+.chip-create .button { flex: none; }
 .editor-layout { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 20px; align-items: start; }
 .editor-sidebar { position: sticky; top: 20px; }
 .editor-tabs { display: flex; gap: 4px; padding: 4px; background: #f0f2f7; border-radius: 9px; }

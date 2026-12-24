@@ -1,6 +1,25 @@
 import { describe, expect, it } from "vitest";
 import matter from "gray-matter";
-import { collectTaxonomy, parsePostSource, readTaxonomy, removeTaxonomy, renameTaxonomy, serializePostSource, validateTaxonomyName } from "@/lib/content/taxonomy";
+import type { GitHubClient } from "@/lib/github/client";
+import {
+  addName,
+  buildTaxonomyView,
+  collectTaxonomy,
+  parsePostSource,
+  readTaxonomy,
+  readTaxonomyFile,
+  readTaxonomyRegistry,
+  removeName,
+  removeTaxonomy,
+  renameName,
+  renameTaxonomy,
+  serializePostSource,
+  serializeTaxonomyRegistry,
+  TAXONOMY_PATH,
+  validateTaxonomyName,
+  writeTaxonomyFile,
+  type TaxonomyRegistry,
+} from "@/lib/content/taxonomy";
 
 describe("readTaxonomy", () => {
   it("兼容字符串、字符串数组与去重", () => {
@@ -137,5 +156,142 @@ describe("front matter 读写", () => {
     const source = "---\ntitle: 空文章\ntags: []\n---\n";
     const { data, content } = parsePostSource(source);
     expect(serializePostSource(removeTaxonomy(data, "tags", "Hexo"), content)).toBe("---\ntitle: 空文章\ntags: []\n---\n");
+  });
+});
+
+describe("readTaxonomyRegistry", () => {
+  it("空文件、null 与缺 key 都返回空数组", () => {
+    expect(readTaxonomyRegistry("")).toEqual({ categories: [], tags: [] });
+    expect(readTaxonomyRegistry(null)).toEqual({ categories: [], tags: [] });
+    expect(readTaxonomyRegistry("null\n")).toEqual({ categories: [], tags: [] });
+    expect(readTaxonomyRegistry("categories:\ntags:\n")).toEqual({ categories: [], tags: [] });
+    expect(readTaxonomyRegistry("tags:\n  - Hexo\n")).toEqual({ categories: [], tags: ["Hexo"] });
+  });
+
+  it("兼容字符串并去重保序", () => {
+    const source = ["categories:", "  - 技术", "  - 生活", "  - 技术", "tags: Hexo"].join("\n");
+    expect(readTaxonomyRegistry(source)).toEqual({ categories: ["技术", "生活"], tags: ["Hexo"] });
+  });
+
+  it("忽略空值与非法结构", () => {
+    expect(readTaxonomyRegistry("categories:\n  - ''\n  - '  '\ntags: []\n")).toEqual({ categories: [], tags: [] });
+    expect(readTaxonomyRegistry("- 技术\n- 生活\n")).toEqual({ categories: [], tags: [] });
+  });
+
+  it("格式错误时抛中文错误", () => {
+    expect(() => readTaxonomyRegistry("categories: [技术\n")).toThrow(/注册表格式无法解析/);
+  });
+});
+
+describe("serializeTaxonomyRegistry", () => {
+  it("固定键顺序并保持往返一致", () => {
+    const registry: TaxonomyRegistry = { categories: ["技术", "生活"], tags: ["Hexo", "前端"] };
+    const source = serializeTaxonomyRegistry(registry);
+    expect(source.indexOf("categories:")).toBeLessThan(source.indexOf("tags:"));
+    expect(readTaxonomyRegistry(source)).toEqual(registry);
+  });
+
+  it("空词表往返一致", () => {
+    expect(readTaxonomyRegistry(serializeTaxonomyRegistry({ categories: [], tags: [] }))).toEqual({ categories: [], tags: [] });
+  });
+
+  it("写出时去掉重复项", () => {
+    expect(readTaxonomyRegistry(serializeTaxonomyRegistry({ categories: ["技术", "技术"], tags: [] })).categories).toEqual(["技术"]);
+  });
+});
+
+describe("词表增删改", () => {
+  const registry: TaxonomyRegistry = { categories: ["技术"], tags: ["Hexo", "前端"] };
+
+  it("addName 追加并返回 unchanged: false", () => {
+    const result = addName(registry, "tags", "  随笔  ");
+    expect(result.unchanged).toBe(false);
+    expect(result.registry.tags).toEqual(["Hexo", "前端", "随笔"]);
+    expect(registry.tags).toEqual(["Hexo", "前端"]);
+  });
+
+  it("addName 已存在时标记 unchanged 且不重复", () => {
+    expect(addName(registry, "tags", "Hexo")).toEqual({ registry, unchanged: true });
+    expect(addName(registry, "categories", "技术").registry.categories).toEqual(["技术"]);
+  });
+
+  it("addName 非法名称抛中文错误", () => {
+    expect(() => addName(registry, "tags", "  ")).toThrow("名称不能为空。");
+    expect(() => addName(registry, "tags", "#前端")).toThrow("名称不能以特殊符号开头或结尾。");
+  });
+
+  it("removeName 只删除匹配项", () => {
+    const result = removeName(registry, "tags", "前端");
+    expect(result.removed).toBe(true);
+    expect(result.registry.tags).toEqual(["Hexo"]);
+    expect(result.registry.categories).toEqual(["技术"]);
+    expect(removeName(registry, "tags", "不存在")).toEqual({ registry, removed: false });
+  });
+
+  it("renameName 替换后去重", () => {
+    const result = renameName({ categories: [], tags: ["Hexo", "博客", "前端"] }, "tags", "Hexo", "博客");
+    expect(result.changed).toBe(true);
+    expect(result.registry.tags).toEqual(["博客", "前端"]);
+  });
+
+  it("renameName 名称不存在或新旧相同时不变化", () => {
+    expect(renameName(registry, "tags", "Hexo", "Hexo")).toEqual({ registry, changed: false });
+    expect(renameName(registry, "tags", "不存在", "目标")).toEqual({ registry, changed: false });
+  });
+});
+
+describe("buildTaxonomyView", () => {
+  const posts = [
+    { id: "a", title: "A", data: { categories: "技术", tags: ["Hexo"] } },
+    { id: "b", title: "B", data: { categories: ["技术"], tags: ["Hexo", "随笔"] } },
+  ];
+
+  it("注册表条目并入结果，未被使用时 count 为 0", () => {
+    const view = buildTaxonomyView(posts, { categories: ["技术", "生活"], tags: ["Hexo", "未使用"] });
+    expect(view.categories.map((item) => [item.name, item.count, item.inRegistry])).toEqual([["技术", 2, true], ["生活", 0, true]]);
+    expect(view.tags.map((item) => [item.name, item.count, item.inRegistry])).toEqual([["Hexo", 2, true], ["随笔", 1, false], ["未使用", 0, true]]);
+    expect(view.categories[1].posts).toEqual([]);
+    expect(view.categories[0].posts).toEqual([{ id: "a", title: "A" }, { id: "b", title: "B" }]);
+  });
+
+  it("没有文章与词表时返回空列表", () => {
+    expect(buildTaxonomyView([], { categories: [], tags: [] })).toEqual({ categories: [], tags: [] });
+  });
+});
+
+describe("注册表文件读写", () => {
+  function fakeClient(files: Record<string, { content: string; sha: string }>) {
+    const writes: Array<{ path: string; message: string; sha?: string }> = [];
+    const client = {
+      async getFile(path: string) {
+        const file = files[path];
+        return file ? { content: file.content, sha: file.sha, path } : null;
+      },
+      async putFile(path: string, content: string, message: string, sha?: string) {
+        writes.push({ path, message, sha });
+        files[path] = { content, sha: "new-sha" };
+        return { content, sha: "new-sha", path };
+      },
+    };
+    return { client: client as unknown as GitHubClient, writes };
+  }
+
+  it("文件不存在时按空词表处理", async () => {
+    const { client } = fakeClient({});
+    expect(await readTaxonomyFile(client)).toEqual({ registry: { categories: [], tags: [] }, sha: null });
+  });
+
+  it("写入 taxonomy.yml 并带上已有 sha", async () => {
+    const { client, writes } = fakeClient({ [TAXONOMY_PATH]: { content: "categories: []\ntags: []\n", sha: "old-sha" } });
+    const result = await writeTaxonomyFile(client, { categories: ["技术"], tags: ["Hexo"] });
+    expect(writes).toEqual([{ path: "site/source/_data/taxonomy.yml", message: "content: update taxonomy registry", sha: "old-sha" }]);
+    expect(result.registry).toEqual({ categories: ["技术"], tags: ["Hexo"] });
+    expect(result.sha).toBe("new-sha");
+  });
+
+  it("文件不存在时不传 sha", async () => {
+    const { client, writes } = fakeClient({});
+    await writeTaxonomyFile(client, { categories: ["技术"], tags: [] });
+    expect(writes[0].sha).toBeUndefined();
   });
 });

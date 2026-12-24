@@ -4,10 +4,11 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { ArrowLeft, ExternalLink, Eye, LoaderCircle, Save } from "lucide-react";
+import { ArrowLeft, Check, ExternalLink, Eye, LoaderCircle, Plus, Save } from "lucide-react";
 import { apiFetch } from "@/lib/client";
 import { articlePermalink, normalizeSeriesOrder, type Article, type ArticleInput } from "@/lib/content/article";
 import type { SeriesItem } from "@/lib/content/series";
+import type { TaxonomyEntry, TaxonomyKind } from "@/lib/content/taxonomy";
 import { Empty, ErrorMessage, Loading, SuccessMessage } from "@/components/Feedback";
 import ImageUpload from "@/components/ImageUpload";
 import { env } from "@/lib/env";
@@ -29,6 +30,7 @@ export default function ArticleForm({ id }: { id?: string }) {
   const [saving, setSaving] = useState(false);
   const [mode, setMode] = useState<"write" | "preview">("write");
   const [seriesList, setSeriesList] = useState<SeriesItem[]>([]);
+  const [taxonomyOptions, setTaxonomyOptions] = useState<{ categories: string[]; tags: string[] }>({ categories: [], tags: [] });
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -38,6 +40,25 @@ export default function ArticleForm({ id }: { id?: string }) {
     catch { setSeriesList([]); }
   }, []);
   useEffect(() => { void loadSeries(); }, [loadSeries]);
+
+  // 分类与标签改成从词表勾选：读取失败时降级为空列表，文章里已有的值仍会作为选项展示。
+  const loadTaxonomy = useCallback(async () => {
+    try {
+      const result = await apiFetch<{ categories: TaxonomyEntry[]; tags: TaxonomyEntry[] }>("/api/taxonomy");
+      setTaxonomyOptions({ categories: result.categories.map((item) => item.name), tags: result.tags.map((item) => item.name) });
+    } catch { setTaxonomyOptions({ categories: [], tags: [] }); }
+  }, []);
+  useEffect(() => { void loadTaxonomy(); }, [loadTaxonomy]);
+
+  async function createTaxonomy(kind: TaxonomyKind, name: string) {
+    try {
+      await apiFetch(`/api/taxonomy/${kind}`, { method: "POST", body: JSON.stringify({ action: "create", name }) });
+    } catch (cause) {
+      // 词表里已经有同名条目时按成功处理，直接勾选即可。
+      if (!(cause instanceof Error) || !cause.message.includes("已在词表中")) throw cause;
+    }
+    setTaxonomyOptions((current) => ({ ...current, [kind]: current[kind].includes(name) ? current[kind] : [...current[kind], name] }));
+  }
 
   const load = useCallback(async () => {
     if (!id) return;
@@ -85,10 +106,10 @@ export default function ArticleForm({ id }: { id?: string }) {
           <div className="field field-full"><label htmlFor="title">标题 *</label><input id="title" required maxLength={200} value={article.title} onChange={(event) => update("title", event.target.value)} onBlur={defaultSlug} placeholder="给这篇文章一个标题" /></div>
           <div className="field field-full"><label htmlFor="slug">固定链接（slug）*</label><input id="slug" required value={article.slug} onChange={(event) => update("slug", event.target.value)} placeholder="支持中文，例如：我的第一篇博客" /><small className="field-hint">预览路径：{articlePermalink(article)}</small></div>
           <div className="field"><label htmlFor="date">发布日期</label><input id="date" type="datetime-local" value={inputDate(article.date)} onChange={(event) => update("date", storedDate(event.target.value))} /></div>
-          <div className="field"><label htmlFor="categories">分类</label><input id="categories" value={article.categories.join(", ")} onChange={(event) => update("categories", event.target.value.split(/[,，]/).map((item) => item.trim()).filter(Boolean).slice(0, 20))} placeholder="技术, 生活" /></div>
+          <TaxonomyPicker kind="categories" label="分类" max={20} selected={article.categories} options={taxonomyOptions.categories} onChange={(next) => update("categories", next)} onCreate={(name) => createTaxonomy("categories", name)} />
           <div className="field"><label htmlFor="series">所属合集</label><select id="series" value={article.series} onChange={(event) => selectSeries(event.target.value)}><option value="">不属于任何合集</option>{seriesOptions.map((item) => <option key={item.id} value={item.id}>{item.title}（{item.id}）</option>)}</select></div>
           {article.series && <div className="field"><label htmlFor="seriesOrder">连载序号</label><input id="seriesOrder" type="number" min={1} max={999} value={article.seriesOrder} onChange={(event) => update("seriesOrder", event.target.value)} /><small className="field-hint">合集页按序号升序排列</small></div>}
-          <div className="field field-full"><label htmlFor="tags">标签</label><input id="tags" value={article.tags.join(", ")} onChange={(event) => update("tags", event.target.value.split(/[,，]/).map((item) => item.trim()).filter(Boolean).slice(0, 30))} placeholder="Next.js, 随笔, 记录" /></div>
+          <TaxonomyPicker kind="tags" label="标签" max={30} full selected={article.tags} options={taxonomyOptions.tags} onChange={(next) => update("tags", next)} onCreate={(name) => createTaxonomy("tags", name)} />
           <div className="field field-full"><label htmlFor="description">摘要</label><textarea id="description" maxLength={1000} value={article.description} onChange={(event) => update("description", event.target.value)} placeholder="用于文章列表和搜索结果的简短介绍" /></div>
         </div></section>
         <section className="card form-section"><div className="card-header" style={{ padding: 0, marginBottom: 16 }}><h2 className="form-section-title" style={{ border: 0, margin: 0, padding: 0 }}>正文</h2><div className="editor-tabs"><button type="button" className={mode === "write" ? "active" : ""} onClick={() => setMode("write")}>Markdown</button><button type="button" className={mode === "preview" ? "active" : ""} onClick={() => setMode("preview")}><Eye size={13} />预览</button></div></div>
@@ -99,4 +120,64 @@ export default function ArticleForm({ id }: { id?: string }) {
     </div>
     <div className="sticky-actions"><span className="muted small spacer">{currentId ? `文件：source/_posts/${currentId}.md` : "保存时自动生成稳定 ASCII 文件 ID"}</span><button className="button button-primary" type="submit" disabled={saving}><Save size={16} />{currentId ? "保存更改" : "创建文章"}</button></div>
   </form>;
+}
+
+type TaxonomyPickerProps = {
+  kind: TaxonomyKind;
+  label: string;
+  max: number;
+  selected: string[];
+  options: string[];
+  full?: boolean;
+  onChange: (next: string[]) => void;
+  onCreate: (name: string) => Promise<void>;
+};
+
+function TaxonomyPicker({ kind, label, max, selected, options, full, onChange, onCreate }: TaxonomyPickerProps) {
+  const [draft, setDraft] = useState("");
+  const [creating, setCreating] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  // 老文章里的历史值可能已经不在词表里，仍然合并成可点击的选项，避免显示不出来或被误删。
+  const all = [...options, ...selected.filter((name) => !options.includes(name))];
+
+  function toggle(name: string) {
+    setError(""); setNotice("");
+    if (selected.includes(name)) { onChange(selected.filter((item) => item !== name)); return; }
+    if (selected.length >= max) { setError(`${label}最多 ${max} 个，请先取消一个再勾选。`); return; }
+    onChange([...selected, name]);
+  }
+
+  async function create() {
+    const name = draft.trim();
+    if (!name) return;
+    setError(""); setNotice("");
+    if (selected.includes(name)) { setNotice(`「${name}」已经选中`); setDraft(""); return; }
+    if (selected.length >= max) { setError(`${label}最多 ${max} 个，请先取消一个再勾选。`); return; }
+    setCreating(true);
+    try {
+      if (!all.includes(name)) await onCreate(name);
+      onChange([...selected, name]);
+      setDraft("");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : `新建${label}失败`);
+    } finally {
+      setCreating(false);
+    }
+  }
+
+  return <div className={`field${full ? " field-full" : ""}`}>
+    <div className="field-inline-label"><span>{label}</span><span className="muted small">已选 {selected.length} / {max}</span></div>
+    <div className="chip-group">
+      {selected.length
+        ? <div className="chip-list" role="group" aria-label={`已选${label}`}>{selected.map((name) => <button key={name} type="button" className="chip" aria-pressed={true} onClick={() => toggle(name)} title={`取消${label}「${name}」`}><Check size={12} />{name}</button>)}</div>
+        : <p className="chip-empty">还没有选择{label}，从下面的列表勾选，或输入新名称新建。</p>}
+      {all.length ? <><small className="field-hint">全部{label}（点击切换选中）</small><div className="chip-list" role="group" aria-label={`全部${label}`}>{all.map((name) => <button key={name} type="button" className="chip" aria-pressed={selected.includes(name)} onClick={() => toggle(name)}>{name}</button>)}</div></> : null}
+      <div className="chip-create">
+        <input id={kind} value={draft} maxLength={50} onChange={(event) => { setDraft(event.target.value); setError(""); setNotice(""); }} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); void create(); } }} placeholder={`新建${label}并自动选中`} aria-label={`新建${label}名称`} />
+        <button type="button" className="button button-secondary" onClick={() => void create()} disabled={creating || !draft.trim()}>{creating ? <LoaderCircle className="spin" size={14} /> : <Plus size={14} />}新建并选中</button>
+      </div>
+      {error ? <small className="field-hint field-error">{error}</small> : notice ? <small className="field-hint">{notice}</small> : null}
+    </div>
+  </div>;
 }
