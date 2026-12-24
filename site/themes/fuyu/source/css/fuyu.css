@@ -1228,13 +1228,75 @@ p {
 }
 
 .toc-link.level-2 {
-  padding-left: 22px;
   font-size: 13.5px;
 }
 
 .toc-link.level-3 {
-  padding-left: 34px;
   font-size: 13px;
+}
+
+.toc-nav {
+  position: relative;
+  max-height: min(58vh, 620px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(24, 53, 45, .28) transparent;
+}
+
+.toc-nav::-webkit-scrollbar {
+  width: 5px;
+}
+
+.toc-nav::-webkit-scrollbar-thumb {
+  border-radius: 100px;
+  background: rgba(24, 53, 45, .22);
+}
+
+.toc-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.toc-row .toc-link {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.toc-caret {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 26px;
+  margin: 1px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform .2s ease, background .2s ease;
+}
+
+.toc-caret:hover {
+  background: rgba(24, 53, 45, .08);
+  color: var(--ink);
+}
+
+.toc-caret[aria-expanded="true"] {
+  transform: rotate(180deg);
+}
+
+.toc-children {
+  margin: 2px 0 4px 10px;
+  padding: 0 0 0 8px;
+  border-left: 1px solid var(--line);
+}
+
+.toc-item.is-collapsed > .toc-children {
+  display: none;
 }
 
 .toc-top {

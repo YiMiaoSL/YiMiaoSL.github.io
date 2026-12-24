@@ -6,6 +6,11 @@ const prevPost = page.prev;
 const nextPost = page.next;
 const seriesInfo = series_of_page(page);
 const seriesPercent = seriesInfo ? Math.round((seriesInfo.index / seriesInfo.total) * 100) : 0;
+// 正文里重复的文章主标题不再渲染，页头已经展示过一次
+const plainText = (value) => String(value || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+const articleContent = String(page.content || '').replace(/^\s*<h1[^>]*>[\s\S]*?<\/h1>/, (block) => (
+  plainText(block) === plainText(page.title) ? '' : block
+));
 // 连载导航优先显示同合集相邻篇，缺省时退回基于日期的相邻文章
 const prevLink = seriesInfo && seriesInfo.prev
   ? { post: seriesInfo.prev, label: `PREV / 第 ${seriesInfo.index - 1} 篇`, isSeries: true }
@@ -51,7 +56,7 @@ const nextLink = seriesInfo && seriesInfo.next
         <% } %>
 
         <div class="post-content article-content" data-article>
-          <%- page.content %>
+          <%- articleContent %>
         </div>
 
         <% if (postTags.length) { %>

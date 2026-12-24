@@ -533,8 +533,10 @@
         .replace(/[^\w\u4e00-\u9fa5-]/g, '');
     }
 
+    // 构建层级树：h1/h2/h3 依次归属最近的上一级，避免长目录平铺溢出
     var used = {};
-    var list = document.createElement('ol');
+    var roots = [];
+    var stack = [];
     var links = [];
 
     heads.forEach(function (head, index) {
@@ -549,21 +551,91 @@
       }
       used[head.id] = true;
 
-      var li = document.createElement('li');
-      var link = document.createElement('a');
-      link.className = 'toc-link level-' + head.tagName.charAt(1);
-      link.href = '#' + head.id;
-      link.textContent = head.textContent.trim();
-      li.appendChild(link);
-      list.appendChild(li);
-      links.push({ link: link, head: head });
+      var level = Number(head.tagName.charAt(1));
+      var node = { head: head, level: level, children: [], parent: null, collapsed: false };
+      while (stack.length && stack[stack.length - 1].level >= level) stack.pop();
+      if (stack.length) {
+        node.parent = stack[stack.length - 1];
+        stack[stack.length - 1].children.push(node);
+      } else {
+        roots.push(node);
+      }
+      stack.push(node);
     });
 
+    function setCollapsed(node, collapsed) {
+      node.collapsed = collapsed;
+      if (node.li) node.li.classList.toggle('is-collapsed', collapsed);
+      if (node.caret) node.caret.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    }
+
+    function buildNodes(nodes, container) {
+      nodes.forEach(function (node) {
+        var li = document.createElement('li');
+        li.className = 'toc-item';
+        node.li = li;
+
+        var row = document.createElement('div');
+        row.className = 'toc-row';
+
+        var link = document.createElement('a');
+        link.className = 'toc-link level-' + node.level;
+        link.href = '#' + node.head.id;
+        link.textContent = node.head.textContent.trim();
+        row.appendChild(link);
+        links.push({ link: link, head: node.head, node: node });
+
+        if (node.children.length) {
+          var caret = document.createElement('button');
+          caret.type = 'button';
+          caret.className = 'toc-caret';
+          caret.textContent = '⌄';
+          caret.setAttribute('aria-label', '展开或收起子目录');
+          node.caret = caret;
+          row.appendChild(caret);
+
+          var children = document.createElement('ol');
+          children.className = 'toc-children';
+          li.appendChild(row);
+          li.appendChild(children);
+          buildNodes(node.children, children);
+          setCollapsed(node, true);
+
+          caret.addEventListener('click', function () {
+            setCollapsed(node, !node.collapsed);
+          });
+        } else {
+          li.appendChild(row);
+        }
+
+        container.appendChild(li);
+      });
+    }
+
+    var list = document.createElement('ol');
+    list.className = 'toc-list';
     nav.appendChild(list);
+    buildNodes(roots, list);
 
     document.querySelectorAll('[data-toc-count]').forEach(function (el) {
       el.textContent = String(heads.length);
     });
+
+    function expandAncestors(node) {
+      var current = node;
+      while (current) {
+        if (current.children.length) setCollapsed(current, false);
+        current = current.parent;
+      }
+    }
+
+    function revealActive(link) {
+      if (nav.scrollHeight <= nav.clientHeight) return;
+      var top = link.offsetTop;
+      if (top < nav.scrollTop + 8 || top > nav.scrollTop + nav.clientHeight - 32) {
+        nav.scrollTop = Math.max(0, top - nav.clientHeight / 2);
+      }
+    }
 
     var current = -1;
     var ticking = false;
@@ -579,6 +651,8 @@
       links.forEach(function (item, i) {
         item.link.classList.toggle('is-active', i === index);
       });
+      expandAncestors(links[index].node);
+      revealActive(links[index].link);
     }
 
     window.addEventListener('scroll', function () {
@@ -597,6 +671,7 @@
         if (window.history && window.history.replaceState) {
           window.history.replaceState(null, '', '#' + item.head.id);
         }
+        expandAncestors(item.node);
         toc.classList.remove('is-open');
       });
     });
